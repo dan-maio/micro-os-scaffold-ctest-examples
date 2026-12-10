@@ -1,52 +1,153 @@
 # -----------------------------------------------------------------------------
-# micro-os-plus-iii-devices-storage -- the chip-independent storage drivers of
-# µOS++ III: the SD card interface (sd.hpp, which selects the controller
-# back-end a device package provides with SD_BACKEND_*) and the card as a
-# µOS++ POSIX I/O block device, for the @xpacks/chan-fatfs file system.
+# DO NOT EDIT! Automatically generated from template file: xcdl-package.jsonc
 #
-# Used by the device packages (micro-os-plus-iii-devices-bcm283x, -rk3506);
-# it reads no board and no chip. The back-end headers (sd_sdhost.hpp,
-# sd_dwmmc.hpp, ...) come from the device package that links this one.
+# This file is part of the µOS++ project (https://micro-os-plus.github.io/).
+# Copyright (c) 2021-2026 Liviu Ionescu. All rights reserved.
 #
-# Exports: micro-os-plus::devices-storage-sd (sd.hpp) and
-# micro-os-plus::devices-storage-posix (the SD card as a posix-io block device).
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose is hereby granted, under the terms of the MIT license.
+#
+# If a copy of the license was not distributed with this file, it can be
+# obtained from https://opensource.org/licenses/mit.
+#
 # -----------------------------------------------------------------------------
+
+# This file is intended to be used by applications via:
+#
+# `add_subdirectory("xpacks/@micro-os-plus/micro-os-plus-iii-devices-storage")`
+#
+# This creates libraries that can be linked to a target with:
+#
+# ~~~
+# target_link_libraries(your-target PUBLIC micro-os-plus::iii-devices-storage-sd)
+# target_link_libraries(your-target PUBLIC micro-os-plus::iii-devices-storage-posix)
+# ~~~
+
+# -----------------------------------------------------------------------------
+
+# https://cmake.org/cmake/help/v3.20/
 cmake_minimum_required (VERSION 3.20)
+project (
+  micro-os-plus-micro-os-plus-iii-devices-storage
+  DESCRIPTION
+    "µOS++ III storage drivers: the SD card interface and the card as a POSIX I/O block device"
+  LANGUAGES C CXX ASM
+)
 
-project (micro-os-plus-iii-devices-storage LANGUAGES C CXX)
+# To access the optional functions, include the
+# `cmake/micro-os-plus-build-helper.cmake` file from the
+# `@micro-os-plus/build-helper` package.
 
-set (UOS_DEVICES_STORAGE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}" CACHE INTERNAL "")
-
-# The SD card interface (sd.hpp): for a consumer that brings the card driver.
-if (NOT TARGET micro-os-plus::devices-storage-sd)
-  add_library (micro-os-plus-iii-devices-storage-sd-interface INTERFACE)
-  target_include_directories (
-    micro-os-plus-iii-devices-storage-sd-interface
-    INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include"
+if (COMMAND xpack_get_package_name_and_version)
+  xpack_get_package_name_and_version (
+    "${CMAKE_CURRENT_SOURCE_DIR}/package.json"
   )
-  add_library (micro-os-plus::devices-storage-sd
-               ALIAS micro-os-plus-iii-devices-storage-sd-interface)
+  message (
+    VERBOSE
+    "Processing xpm package ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
+  )
 endif ()
 
-# The SD card as a µOS++ POSIX I/O block device (sd::block_device), for a file
-# system on top (the @xpacks/chan-fatfs POSIX I/O integration). sd.hpp and the
-# card driver come from the consumer (a device package's SD set, or the host
-# back-end of -posix-arch), so this adds the adapter and the kernel's posix-io
-# only.
-if (NOT TARGET micro-os-plus::devices-storage-posix)
-  add_library (micro-os-plus-iii-devices-storage-posix-interface INTERFACE)
-  target_include_directories (
-    micro-os-plus-iii-devices-storage-posix-interface
-    INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/posix-io/include"
-  )
-  target_sources (
-    micro-os-plus-iii-devices-storage-posix-interface
-    INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/posix-io/src/sd-block-device.cpp"
-  )
-  target_link_libraries (
-    micro-os-plus-iii-devices-storage-posix-interface
-    INTERFACE micro-os-plus::iii-posix-io
-  )
-  add_library (micro-os-plus::devices-storage-posix
-               ALIAS micro-os-plus-iii-devices-storage-posix-interface)
+# -----------------------------------------------------------------------------
+
+# Interface libraries are the main targets, which consumers (like embedded
+# applications) link against. It defines the public API and properties of the
+# library; sources are propagated to and compiled by each consumer.
+
+# They are aliased using namespaced syntax (Project::Target). This is the
+# canonical pattern for consumption via target_link_libraries(), whether the
+# dependency is added via add_subdirectory(), FetchContent, or an installed
+# package via find_package(). Using "::" lets CMake detect an invalid or
+# misspelled target name at configure time, rather than silently passing it
+# through to the linker as a plain string or flag. Note: alias targets are
+# read-only; properties must be set on the underlying target, not on the alias
+# itself.
+
+# https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
+# Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
+# properties up to targets that link against it; PUBLIC does both.
+add_library (
+  micro-os-plus-iii-devices-storage-sd-interface INTERFACE EXCLUDE_FROM_ALL
+)
+
+target_include_directories (
+  micro-os-plus-iii-devices-storage-sd-interface INTERFACE "include"
+)
+
+if (COMMAND xpack_display_target_lists)
+  xpack_display_target_lists (micro-os-plus-iii-devices-storage-sd-interface)
 endif ()
+
+# -----------------------------------------------------------------------------
+# Alias.
+
+# https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
+add_library (
+  micro-os-plus::iii-devices-storage-sd ALIAS
+  micro-os-plus-iii-devices-storage-sd-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::iii-devices-storage-sd -> micro-os-plus-iii-devices-storage-sd-interface"
+)
+
+add_library (
+  micro-os-plus::devices-storage-sd ALIAS
+  micro-os-plus-iii-devices-storage-sd-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::devices-storage-sd -> micro-os-plus-iii-devices-storage-sd-interface"
+)
+
+# -----------------------------------------------------------------------------
+
+# https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
+# Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
+# properties up to targets that link against it; PUBLIC does both.
+add_library (
+  micro-os-plus-iii-devices-storage-posix-interface INTERFACE EXCLUDE_FROM_ALL
+)
+
+target_include_directories (
+  micro-os-plus-iii-devices-storage-posix-interface
+  INTERFACE "posix-io/include"
+)
+
+target_sources (
+  micro-os-plus-iii-devices-storage-posix-interface
+  INTERFACE "posix-io/src/sd-block-device.cpp"
+)
+
+target_link_libraries (
+  micro-os-plus-iii-devices-storage-posix-interface
+  INTERFACE "micro-os-plus::iii-posix-io"
+)
+
+if (COMMAND xpack_display_target_lists)
+  xpack_display_target_lists (micro-os-plus-iii-devices-storage-posix-interface)
+endif ()
+
+# -----------------------------------------------------------------------------
+# Alias.
+
+# https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
+add_library (
+  micro-os-plus::iii-devices-storage-posix ALIAS
+  micro-os-plus-iii-devices-storage-posix-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::iii-devices-storage-posix -> micro-os-plus-iii-devices-storage-posix-interface"
+)
+
+add_library (
+  micro-os-plus::devices-storage-posix ALIAS
+  micro-os-plus-iii-devices-storage-posix-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::devices-storage-posix -> micro-os-plus-iii-devices-storage-posix-interface"
+)
+
+# -----------------------------------------------------------------------------

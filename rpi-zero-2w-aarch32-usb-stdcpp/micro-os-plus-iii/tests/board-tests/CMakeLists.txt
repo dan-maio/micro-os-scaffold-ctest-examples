@@ -6,7 +6,7 @@
 # A platform adds it, after its board facts (cmake/board.cmake) and
 # micro-os-plus::board exist, with:
 #
-#   set (UOS_TESTS_PORT     aarch32 | aarch64 | cortexm | posix)
+#   set (UOS_TESTS_PORT     aarch32 | aarch64 | cortexm | riscv | posix)
 #   set (UOS_TESTS_BOARD_DIR <the board's test folder: tests.cmake, src/,
 #                             include/ and one folder per board-only test>)
 #   set (UOS_TESTS_SOURCES  <the portable tests this board runs, from
@@ -29,7 +29,7 @@
 #   set (UOS_TESTS_STORAGE  <the tests that use the SD card: they get the card
 #                             as the posix-io block device /dev/sd (the
 #                             board's UOS_BOARD_SD_POSIX), the
-#                             @xpacks/chan-fatfs file system, and
+#                             @xpack-3rd-party/chan-fatfs file system, and
 #                             portable-test-storage.cpp, which mounts it at
 #                             /sd/. A portable test gets the mount before
 #                             os_main(); a board test (its tests.cmake adds
@@ -66,9 +66,14 @@ if (UOS_TESTS_PORT STREQUAL "aarch32")
   set (_common_defines TRACE __ARM_EABI__ __ARM_ARCH_7A__ SEMIHOST)
 elseif (UOS_TESTS_PORT STREQUAL "aarch64")
   set (_port_lib micro-os-plus::aarch64)
-  set (_common_defines TRACE __ARM_EABI__ __ARM_ARCH_8A__ SEMIHOST)
+  # No __ARM_EABI__: aarch64-none-elf-gcc does not define it, and the kernel
+  # recognises bare-metal AArch64 itself (cmsis-plus/os-bare-metal.h).
+  set (_common_defines TRACE __ARM_ARCH_8A__ SEMIHOST)
 elseif (UOS_TESTS_PORT STREQUAL "cortexm")
   set (_port_lib ${UOS_PORT_LIB})
+  set (_common_defines TRACE SEMIHOST)
+elseif (UOS_TESTS_PORT STREQUAL "riscv")
+  set (_port_lib micro-os-plus::riscv)
   set (_common_defines TRACE SEMIHOST)
 elseif (UOS_TESTS_PORT STREQUAL "posix")
   set (_port_lib micro-os-plus::posix-arch)
@@ -82,10 +87,14 @@ if (UOS_TESTS_PORT STREQUAL "posix")
 else ()
   set (_linker_hwd  "${UOS_BOARD_LINKER_HW}")
   set (_linker_qemu "${UOS_BOARD_LINKER_QEMU}")
+  # `qemu` when the board has a QEMU linker script, `hwd` when it has a
+  # hardware one: a QEMU machine as the board (qemu-riscv64) has no `hwd`.
+  set (_variants "")
   if (_linker_qemu)
-    set (_variants qemu hwd)
-  else ()
-    set (_variants hwd)
+    list (APPEND _variants qemu)
+  endif ()
+  if (_linker_hwd)
+    list (APPEND _variants hwd)
   endif ()
 endif ()
 
@@ -93,6 +102,12 @@ endif ()
 set (BOARD_TEST_SELF_CONTAINED "")
 set (BOARD_TEST_NO_KERNEL "")
 set (BOARD_TEST_HWD_ONLY "")
+# Tests that run only emulated: no `hwd` image (none at all on a board
+# without a QEMU linker script).
+set (BOARD_TEST_QEMU_ONLY "")
+# Tests not built at all, e.g. when an input that is not in the repository
+# (a firmware blob) is missing; the board's tests.cmake says why.
+set (BOARD_TEST_EXCLUDE "")
 function (board_test_defines _app _out)
   set (${_out} "" PARENT_SCOPE)
 endfunction ()
@@ -161,7 +176,12 @@ if ((UOS_TESTS_PORTABLE OR UOS_TESTS_SUITES)
     target_sources (${PLATFORM_NAME}-test-startup INTERFACE
       "${CMAKE_CURRENT_SOURCE_DIR}/portable-test-end.cpp")
   endif ()
-  target_link_options (${PLATFORM_NAME}-test-startup INTERFACE "-Wl,--wrap=os_main")
+  # The Mach-O linker (macOS, the native platform) has no --wrap: there the
+  # platform's main() calls __wrap_os_main() itself, and the wrapper defines
+  # __real_os_main() as a call to os_main() (portable-test-end.cpp).
+  if (NOT APPLE)
+    target_link_options (${PLATFORM_NAME}-test-startup INTERFACE "-Wl,--wrap=os_main")
+  endif ()
   # The platform's own headers (include/), as upstream's portable tests see
   # them (blinky's blink-led.h): clock-test's reference-clock.h; then the
   # common ones a platform may override there (blink-led.h).
@@ -241,6 +261,9 @@ foreach (_dir IN LISTS _test_dirs)
   if (_app STREQUAL "include" OR _app STREQUAL "src")
     continue ()
   endif ()
+  if ("${_app}" IN_LIST BOARD_TEST_EXCLUDE)
+    continue ()
+  endif ()
   file (GLOB _srcs CONFIGURE_DEPENDS "${_dir}/*.cpp")
   if ("${_app}" IN_LIST UOS_TESTS_SUITES)
     # A suite's sources are its library's (test::<suite>, below).
@@ -278,6 +301,10 @@ foreach (_dir IN LISTS _test_dirs)
     if (UOS_TESTS_PORT STREQUAL "cortexm")
       # No kernel, no port scheduler: the board alone.
       set (_libs micro-os-plus::board)
+    elseif (UOS_TESTS_PORT STREQUAL "riscv")
+      # The board, with the port's start-up, trap entry and kernel-free
+      # runtime (micro-os-plus::riscv-bare).
+      set (_libs micro-os-plus::riscv-bare micro-os-plus::board)
     elseif (UOS_TESTS_PORT STREQUAL "posix")
       message (FATAL_ERROR "${_app} is listed in BOARD_TEST_NO_KERNEL, but the POSIX port has no bare target.")
     endif ()
@@ -332,10 +359,20 @@ foreach (_dir IN LISTS _test_dirs)
     list (APPEND _libs ${_app_libs})
   endif ()
 
-  # A test listed HWD_ONLY gets the hardware image only.
+  # A test listed HWD_ONLY gets the hardware image only (none, on a board
+  # without one).
   set (_app_variants ${_variants})
   if ("${_app}" IN_LIST BOARD_TEST_HWD_ONLY)
-    set (_app_variants hwd)
+    set (_app_variants "")
+    if ("hwd" IN_LIST _variants)
+      set (_app_variants hwd)
+    endif ()
+  endif ()
+  if ("${_app}" IN_LIST BOARD_TEST_QEMU_ONLY)
+    set (_app_variants "")
+    if ("qemu" IN_LIST _variants)
+      set (_app_variants qemu)
+    endif ()
   endif ()
 
   foreach (_variant IN LISTS _app_variants)

@@ -12,7 +12,8 @@ commands are written out.*
 |---|---|---|
 | `micro-os-scaffold-ctest-examples` (this one): nine test workspaces | `dan-maio/micro-os-scaffold-ctest-examples` | `/home/dan/Downloads/GIT/micro-os-scaffold-ctest-examples.git` |
 | `micro-os-scaffold`: the scaffolder that made them | `dan-maio/micro-os-scaffold` | `/home/dan/Downloads/GIT/micro-os-scaffold.git` |
-| `micro-os-plus-iii-smp2`: the µOS++ III SMP source (one repository; the four ports are git submodules) | `dan-maio/micro-os-plus-iii-smp2` | none (see its `WORKING-WITH-REMOTE.md`) |
+| `micro-os-plus-iii-suite`: the µOS++ III SMP source, branch `smp` (every project a git submodule), checked out in `/home/dan/Work_SMP/micro-os-plus-iii-suite` | `dan-maio/micro-os-plus-iii-suite` | none |
+| `micro-os-plus-iii-smp2`: the earlier source (one repository; the four ports are git submodules) | `dan-maio/micro-os-plus-iii-smp2` | none (see its `WORKING-WITH-REMOTE.md`) |
 
 All three are public on GitHub, branch `main`. The working copy is
 `/home/dan/Work/micro-os-scaffold-ctest-examples`. `HOW-TO-RUN.md` describes
@@ -150,15 +151,28 @@ kernel and packages). The root `README.pdf` then needs rendering again
 
 ### 6.1 The source
 
-Since 2026-11-26 the workspaces are scaffolded from the published source,
-`https://github.com/dan-maio/micro-os-plus-iii-smp2.git`, and their
-`scaffold.json` records it (`sourceUrl`; `sourceRoot` is the clone in the
-scaffolder's cache). A re-scaffold without `--source` clones that URL again,
-so it works on any machine. Before that they were made from the local folder
-`/home/dan/Desktop/micro-os-plu-iii-smp-pr-github`; the kernel, port and
-device sources were identical. `micro-os-plus-iii-smp2` holds the four ports
-(`aarch32/`, `aarch64/`, `cortexm/`, `posix-arch/`) as git submodules. To
-scaffold from a local copy, give `--source` a clone made with `--recursive`:
+Since 2026-12-10 the workspaces are scaffolded from the SMP suite,
+`micro-os-plus-iii-suite`, branch `smp`, from its local checkout
+`/home/dan/Work_SMP/micro-os-plus-iii-suite`, and their `scaffold.json`
+records that folder (`sourceRoot`) and the suite's commit (`sourceCommit`).
+A re-scaffold without `--source` reads that folder again. The suite holds
+every project as a submodule: the kernel and its tests in `rtos/`, the ports
+in `targets/architectures/`, the device packages in `targets/devices/`, the
+third-party xPacks in `3rd-party/`. The workspaces keep their layout
+(`micro-os-plus-iii/`, `<arch>/micro-os-plus-iii-*/`). On another machine,
+clone the suite with its submodules first:
+
+```bash
+git clone --recursive --branch smp https://github.com/dan-maio/micro-os-plus-iii-suite.git /home/dan/Work_SMP/micro-os-plus-iii-suite
+node bin/scaffold.js /home/dan/Work/micro-os-scaffold-ctest-examples/rpi4b-smp \
+  --source /home/dan/Work_SMP/micro-os-plus-iii-suite --yes
+```
+
+From 2026-11-26 to 2026-12-09 they were scaffolded from
+`https://github.com/dan-maio/micro-os-plus-iii-smp2.git`, which holds the
+four ports (`aarch32/`, `aarch64/`, `cortexm/`, `posix-arch/`) as git
+submodules. The scaffolder still reads it, as a local clone made with
+`--recursive`:
 
 ```bash
 git clone --recursive https://github.com/dan-maio/micro-os-plus-iii-smp2.git /home/dan/Work/micro-os-plus-iii-smp2
@@ -225,7 +239,7 @@ git fetch origin && git branch -u origin/main
 | `! [rejected] … (non-fast-forward)` | GitHub has commits you do not | `git pull --ff-only`, or rebase/merge, then push |
 | `git push` goes to the backup | an old clone where `origin` is still the backup | rename the remotes (section 7) |
 | a workspace does not build on another machine | `scripts/env.sh` points at the old machine's tools | re-scaffold it there (section 6) |
-| `submodules not checked out: aarch32/…` when re-scaffolding | the `micro-os-plus-iii-smp2` clone was made without `--recursive` | `git -C <source> submodule update --init --recursive` (section 6.1) |
+| `submodules not checked out: …` when re-scaffolding | the suite (or `micro-os-plus-iii-smp2`) was cloned without `--recursive` | `git -C <source> submodule update --init --recursive` (section 6.1) |
 | a PDF is older than its Markdown | not rendered again | section 5.2 |
 
 ---

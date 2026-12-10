@@ -1,42 +1,122 @@
 # -----------------------------------------------------------------------------
-# micro-os-plus-iii-devices-rk3506 -- the Rockchip RK3506 devices of µOS++ III
-# (Luckfox Lyra B): the SoC headers and the DesignWare SD host (DW-MMC).
+# DO NOT EDIT! Automatically generated from template file: xcdl-package.jsonc
 #
-# The chip-independent part (sd.hpp, the posix-io block device) is
-# micro-os-plus-iii-devices-storage; sd.hpp selects this back-end with
-# SD_BACKEND_DWMMC.
+# This file is part of the µOS++ project (https://micro-os-plus.github.io/).
+# Copyright (c) 2021-2026 Liviu Ionescu. All rights reserved.
 #
-# Exports: micro-os-plus::devices-rk3506-sd-posix (the SD host over DW-MMC as a
-# posix-io block device)
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose is hereby granted, under the terms of the MIT license.
+#
+# If a copy of the license was not distributed with this file, it can be
+# obtained from https://opensource.org/licenses/mit.
+#
 # -----------------------------------------------------------------------------
+
+# This file is intended to be used by applications via:
+#
+# `add_subdirectory("xpacks/@micro-os-plus/micro-os-plus-iii-devices-rk3506")`
+#
+# This creates libraries that can be linked to a target with:
+#
+# ~~~
+# target_link_libraries(your-target PUBLIC micro-os-plus::iii-devices-rk3506-sd-posix)
+# ~~~
+
+# -----------------------------------------------------------------------------
+
+# https://cmake.org/cmake/help/v3.20/
 cmake_minimum_required (VERSION 3.20)
+project (
+  micro-os-plus-micro-os-plus-iii-devices-rk3506
+  DESCRIPTION
+    "µOS++ III Rockchip RK3506 devices: SoC support and the DesignWare SD host"
+  LANGUAGES C CXX ASM
+)
 
-project (micro-os-plus-iii-devices-rk3506 LANGUAGES C CXX)
+# To access the optional functions, include the
+# `cmake/micro-os-plus-build-helper.cmake` file from the
+# `@micro-os-plus/build-helper` package.
 
-set (UOS_DEVICES_RK3506_ROOT "${CMAKE_CURRENT_SOURCE_DIR}" CACHE INTERNAL "")
-
-# The SD host as a µOS++ POSIX I/O block device (sd::block_device,
-# micro-os-plus-iii-devices-storage); the file system comes from
-# @xpacks/chan-fatfs.
-if (NOT TARGET micro-os-plus::devices-rk3506-sd-posix)
-  add_library (micro-os-plus-iii-devices-rk3506-sd-posix-interface INTERFACE)
-  target_include_directories (
-    micro-os-plus-iii-devices-rk3506-sd-posix-interface
-    INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/soc/rk3506/include"
+if (COMMAND xpack_get_package_name_and_version)
+  xpack_get_package_name_and_version (
+    "${CMAKE_CURRENT_SOURCE_DIR}/package.json"
   )
-  target_compile_definitions (
-    micro-os-plus-iii-devices-rk3506-sd-posix-interface INTERFACE SD_BACKEND_DWMMC
+  message (
+    VERBOSE
+    "Processing xpm package ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
   )
-  target_sources (
-    micro-os-plus-iii-devices-rk3506-sd-posix-interface
-    INTERFACE
-      "${CMAKE_CURRENT_SOURCE_DIR}/soc/rk3506/src/sdmmc.cpp"
-      "${CMAKE_CURRENT_SOURCE_DIR}/soc/rk3506/src/sd_dwmmc.cpp"
-  )
-  target_link_libraries (
-    micro-os-plus-iii-devices-rk3506-sd-posix-interface
-    INTERFACE micro-os-plus::devices-storage-sd micro-os-plus::devices-storage-posix
-  )
-  add_library (micro-os-plus::devices-rk3506-sd-posix
-               ALIAS micro-os-plus-iii-devices-rk3506-sd-posix-interface)
 endif ()
+
+# -----------------------------------------------------------------------------
+
+# Interface libraries are the main targets, which consumers (like embedded
+# applications) link against. It defines the public API and properties of the
+# library; sources are propagated to and compiled by each consumer.
+
+# They are aliased using namespaced syntax (Project::Target). This is the
+# canonical pattern for consumption via target_link_libraries(), whether the
+# dependency is added via add_subdirectory(), FetchContent, or an installed
+# package via find_package(). Using "::" lets CMake detect an invalid or
+# misspelled target name at configure time, rather than silently passing it
+# through to the linker as a plain string or flag. Note: alias targets are
+# read-only; properties must be set on the underlying target, not on the alias
+# itself.
+
+# https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
+# Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
+# properties up to targets that link against it; PUBLIC does both.
+add_library (
+  micro-os-plus-iii-devices-rk3506-sd-posix-interface INTERFACE
+  EXCLUDE_FROM_ALL
+)
+
+target_include_directories (
+  micro-os-plus-iii-devices-rk3506-sd-posix-interface
+  INTERFACE "soc/rk3506/include"
+)
+
+target_sources (
+  micro-os-plus-iii-devices-rk3506-sd-posix-interface
+  INTERFACE "soc/rk3506/src/sdmmc.cpp" "soc/rk3506/src/sd_dwmmc.cpp"
+)
+
+target_compile_definitions (
+  micro-os-plus-iii-devices-rk3506-sd-posix-interface
+  INTERFACE "SD_BACKEND_DWMMC"
+)
+
+target_link_libraries (
+  micro-os-plus-iii-devices-rk3506-sd-posix-interface
+  INTERFACE "micro-os-plus::devices-storage-sd"
+            "micro-os-plus::devices-storage-posix"
+)
+
+if (COMMAND xpack_display_target_lists)
+  xpack_display_target_lists (
+    micro-os-plus-iii-devices-rk3506-sd-posix-interface
+  )
+endif ()
+
+# -----------------------------------------------------------------------------
+# Alias.
+
+# https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
+add_library (
+  micro-os-plus::iii-devices-rk3506-sd-posix ALIAS
+  micro-os-plus-iii-devices-rk3506-sd-posix-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::iii-devices-rk3506-sd-posix -> micro-os-plus-iii-devices-rk3506-sd-posix-interface"
+)
+
+add_library (
+  micro-os-plus::devices-rk3506-sd-posix ALIAS
+  micro-os-plus-iii-devices-rk3506-sd-posix-interface
+)
+message (
+  VERBOSE
+  "> micro-os-plus::devices-rk3506-sd-posix -> micro-os-plus-iii-devices-rk3506-sd-posix-interface"
+)
+
+# -----------------------------------------------------------------------------

@@ -27,14 +27,22 @@ There are 24 platforms under `platforms/`, grouped by the port they exercise:
   in QEMU (single core and dual-core SMP)
 - `qemu-cortex-m0`, `qemu-cortex-m3`, `qemu-cortex-m4f`, `qemu-cortex-m7f` —
   the Cortex-M port's generic M0/M3/M4F/M7 cores in QEMU, run single-core
-- `native` — the POSIX-arch port, as a host process (gcc or clang)
+- `qemu-riscv64`, `qemu-riscv32` — the RISC-V port on QEMU's `virt`
+  machine (RV64GC; RV32IMAC without an FPU), run single-hart
+- `riscv-milkv-duo`, `riscv-pico2`, `riscv-pico2-rp2350b-psram`,
+  `riscv-visionfive2-lite`, `riscv-mangopi-mq-pro`, `riscv-ch32v307-evt` —
+  the RISC-V port on its boards; hardware images only
+- `synthetic-posix` — the POSIX-arch port, as a host process (gcc or clang)
 - `nucleo-f411re`, `nucleo-f767zi`, `nucleo-h743zi`, `raspberrypi-pico` —
   the upstream plain-kernel platforms
 
 See [`docs/tests/TESTS-CATALOG.md`](../docs/tests/TESTS-CATALOG.md) for the
 full table with QEMU machines, CPU counts and probes.
 
-The tests are performed on GNU/Linux, macOS and Windows.
+In this SMP fork, the CI runs the tests on GNU/Linux (x64 and Arm). On macOS
+the native SMP tests fail (the secondary CPUs never receive their signals; see
+the suite's `MACOS-NATIVE-TESTS.md`), and the macOS runners are commented out;
+Windows is not verified.
 
 Exactly the same source files are used on all platforms, without changes.
 
@@ -42,10 +50,11 @@ Exactly the same source files are used on all platforms, without changes.
 
 For native tests, the toolchains used are:
 
-- GCC 11, 12, 13, 14 and the latest (`native-cmake-gcc`)
+- GCC 11, 12, 13, 14 and the latest (`synthetic-posix-cmake-gcc`)
 - clang 13, 14, 15, 16, 17, 18, 19
 
-For Cortex-M tests, the toolchain is arm-none-eabi-gcc 15.2.
+For Cortex-M tests, the toolchain is arm-none-eabi-gcc 15.2; for RISC-V,
+riscv-none-elf-gcc 15.2 (with qemu-riscv 9.2).
 
 ## Tests details
 
@@ -53,13 +62,20 @@ All commands run from this `tests/` folder. To build and run the emulated
 Cortex-M sets, debug and release:
 
 ```sh
-xpm run test-cortex-cmake
+xpm run test-qemu-cortex-cmake-all
+```
+
+The emulated RISC-V sets (RV64 and RV32), debug and release:
+
+```sh
+xpm run test-qemu-riscv64-cmake-gcc
+xpm run test-qemu-riscv32-cmake-gcc
 ```
 
 To build and run one platform, debug and release:
 
 ```sh
-xpm run test-<platform>-cmake      # e.g. test-aarch32-rpi-zero-2w-cmake
+xpm run test-<platform>-cmake-gcc  # e.g. test-aarch32-rpi-zero-2w-cmake-gcc
 ```
 
 To run the CI set plus the native suites:
@@ -72,7 +88,7 @@ To run the tests in a forever loop:
 
 ```sh
 set -e
-while (true); do xpm run test-cortex-cmake -C "${HOME}/Work/micro-os-plus-iii-smp.git/tests"; done
+while (true); do xpm run test-qemu-cortex-cmake-all -C "${HOME}/Work/micro-os-plus-iii-smp.git/tests"; done
 ```
 
 ```sh

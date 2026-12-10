@@ -1,0 +1,32 @@
+{
+  "$schema": "https://xpack.github.io/xcdl/schemas/xcdl-2.0.0.json",
+  "minimumXcdlRequired": "2.0.0",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Liviu Ionescu. All rights reserved.",
+  "cdlComponents": [
+    {
+      "id": "micro-os-plus.iii-devices-storage-sd",
+      "display": "SD card protocol",
+      "description": "The SD card protocol, shared by the card drivers.",
+      "publicIncludeFolders": [
+        "include"
+      ],
+      "alias": "micro-os-plus::devices-storage-sd"
+    },
+    {
+      "id": "micro-os-plus.iii-devices-storage-posix",
+      "display": "SD card block device",
+      "description": "The SD card as a posix-io block device.",
+      "publicIncludeFolders": [
+        "posix-io/include"
+      ],
+      "sourceFiles": [
+        "posix-io/src/sd-block-device.cpp"
+      ],
+      "dependencies": [
+        "micro-os-plus.iii-posix-io"
+      ],
+      "alias": "micro-os-plus::devices-storage-posix"
+    }
+  ]
+}

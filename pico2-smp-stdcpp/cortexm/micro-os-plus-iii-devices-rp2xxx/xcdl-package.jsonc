@@ -1,0 +1,34 @@
+{
+  "$schema": "https://xpack.github.io/xcdl/schemas/xcdl-2.0.0.json",
+  "minimumXcdlRequired": "2.0.0",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Liviu Ionescu. All rights reserved.",
+  "cdlComponents": [
+    {
+      "id": "micro-os-plus.iii-soc-rp2350",
+      "display": "RP2350",
+      "description": "The RP2350 SoC.",
+      "publicIncludeFolders": [
+        "soc/rp2350/include",
+        "soc/rp2350/include/cmsis"
+      ],
+      "sourceFiles": [
+        "soc/rp2350/src/system_rp2350.c"
+      ],
+      "alias": "micro-os-plus::soc-rp2350"
+    },
+    {
+      "id": "micro-os-plus.iii-soc-rp2040",
+      "display": "RP2040",
+      "description": "The RP2040 SoC.",
+      "publicIncludeFolders": [
+        "soc/rp2040/include",
+        "soc/rp2040/include/cmsis"
+      ],
+      "sourceFiles": [
+        "soc/rp2040/src/system_rp2040.c"
+      ],
+      "alias": "micro-os-plus::soc-rp2040"
+    }
+  ]
+}

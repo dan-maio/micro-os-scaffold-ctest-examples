@@ -1,0 +1,73 @@
+{
+  "$schema": "https://xpack.github.io/xcdl/schemas/xcdl-2.0.0.json",
+  "minimumXcdlRequired": "2.0.0",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Liviu Ionescu. All rights reserved.",
+  "cdlComponents": [
+    {
+      "id": "micro-os-plus.iii-soc-bcm2837",
+      "display": "BCM2837",
+      "description": "The BCM2837 SoC (Raspberry Pi Zero 2 W, 3 B).",
+      "publicIncludeFolders": [
+        "soc/bcm2837/include"
+      ],
+      "alias": "micro-os-plus::soc-bcm2837"
+    },
+    {
+      "id": "micro-os-plus.iii-soc-bcm2711",
+      "display": "BCM2711",
+      "description": "The BCM2711 SoC (Raspberry Pi 4 B).",
+      "publicIncludeFolders": [
+        "soc/bcm2711/include"
+      ],
+      "alias": "micro-os-plus::soc-bcm2711"
+    },
+    {
+      "id": "micro-os-plus.iii-devices-sd-posix",
+      "display": "SD card on the Arasan SDHCI",
+      "description": "The Arasan SDHCI card as a posix-io block device; the driver of the build's architecture.",
+      "publicIncludeFolders": [
+        "drivers/$<IF:$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>,aarch64,aarch32>/include"
+      ],
+      "sourceFiles": [
+        "drivers/$<IF:$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>,aarch64,aarch32>/src/sd.cpp"
+      ],
+      "dependencies": [
+        "micro-os-plus.devices-storage-sd",
+        "micro-os-plus.devices-storage-posix"
+      ],
+      "alias": "micro-os-plus::devices-sd-posix"
+    },
+    {
+      "id": "micro-os-plus.iii-devices-sdhost-posix",
+      "display": "SD card on SDHOST",
+      "description": "The SDHOST card as a posix-io block device; the driver of the build's architecture.",
+      "publicIncludeFolders": [
+        "drivers/$<IF:$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>,aarch64,aarch32>/include"
+      ],
+      "sourceFiles": [
+        "drivers/$<IF:$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>,aarch64,aarch32>/src/sd_sdhost.cpp"
+      ],
+      "publicDefines": [
+        "SD_BACKEND_SDHOST"
+      ],
+      "dependencies": [
+        "micro-os-plus.devices-storage-sd",
+        "micro-os-plus.devices-storage-posix"
+      ],
+      "alias": "micro-os-plus::devices-sdhost-posix"
+    },
+    {
+      "id": "micro-os-plus.iii-devices-usb",
+      "display": "DWC2 USB gadget",
+      "description": "The DWC2 USB device controller; the driver of the build's architecture.",
+      "publicIncludeFolders": [
+        "drivers/$<IF:$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>,aarch64,aarch32>/include"
+      ],
+      "sourceFiles": [
+        "drivers/$<IF:$<STREQUAL:${CMAKE_SYSTEM_PROCESSOR},aarch64>,aarch64,aarch32>/src/usb_dwc2.cpp"
+      ],
+      "alias": "micro-os-plus::devices-usb"
+    }
+  ]
+}

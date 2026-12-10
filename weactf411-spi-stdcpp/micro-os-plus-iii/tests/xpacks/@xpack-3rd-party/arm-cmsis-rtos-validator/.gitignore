@@ -1,0 +1,11 @@
+.DS_Store
+.settings/
+.yotta.json
+Thumbs.db
+build/
+Debug/
+Release/
+test-*/
+*.tgz
+node_modules/
+xpackss/

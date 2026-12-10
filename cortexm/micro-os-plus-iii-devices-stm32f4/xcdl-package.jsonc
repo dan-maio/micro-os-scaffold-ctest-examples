@@ -1,0 +1,44 @@
+{
+  "$schema": "https://xpack.github.io/xcdl/schemas/xcdl-2.0.0.json",
+  "minimumXcdlRequired": "2.0.0",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Liviu Ionescu. All rights reserved.",
+  "cdlComponents": [
+    {
+      "id": "micro-os-plus.iii-soc-stm32f4xx-common",
+      "display": "STM32F4xx common",
+      "description": "What the STM32F4 parts share.",
+      "publicIncludeFolders": [
+        "soc/stm32f4xx/include",
+        "soc/stm32f4xx/include/cmsis"
+      ],
+      "sourceFiles": [
+        "soc/stm32f4xx/src/system_stm32f4xx.c"
+      ]
+    },
+    {
+      "id": "micro-os-plus.iii-soc-stm32f411xe",
+      "display": "STM32F411xE",
+      "description": "The STM32F411xE: its vector table.",
+      "sourceFiles": [
+        "soc/stm32f4xx/src/vectors_stm32f411xe.c"
+      ],
+      "dependencies": [
+        "micro-os-plus.iii-soc-stm32f4xx-common"
+      ],
+      "alias": "micro-os-plus::soc-stm32f411xe"
+    },
+    {
+      "id": "micro-os-plus.iii-soc-stm32f412rx",
+      "display": "STM32F412Rx",
+      "description": "The STM32F412Rx: its vector table.",
+      "sourceFiles": [
+        "soc/stm32f4xx/src/vectors_stm32f412rx.c"
+      ],
+      "dependencies": [
+        "micro-os-plus.iii-soc-stm32f4xx-common"
+      ],
+      "alias": "micro-os-plus::soc-stm32f412rx"
+    }
+  ]
+}

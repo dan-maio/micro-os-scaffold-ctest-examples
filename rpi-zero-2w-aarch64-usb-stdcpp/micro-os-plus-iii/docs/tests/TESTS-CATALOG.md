@@ -4,7 +4,8 @@ Every test the framework registers, per architecture, platform and board:
 what each test does, whether it runs the SMP scheduler or a single core, how
 it is run (QEMU, host or the real board) and, for the board runs, which debug
 probe. How the framework works: [`TESTS-DEVELOPER-GUIDE.md`](TESTS-DEVELOPER-GUIDE.md);
-the commands: [`COMMANDS.md`](COMMANDS.md).
+the commands: [`RUNNING-TESTS.md`](RUNNING-TESTS.md); every test with its
+folders, boot code, libraries and probe, as a matrix: [`TEST-List.md`](TEST-List.md).
 
 The sources of truth are the files, not other documents. All of them are in
 the kernel's `tests/`:
@@ -24,7 +25,7 @@ the kernel's `tests/`:
 
 | Suffix | Runs on | Started by CTest as |
 |---|---|---|
-| `-qemu` | QEMU | `qemu-system-arm` / `qemu-system-aarch64` with semihosting |
+| `-qemu` | QEMU | `qemu-system-arm` / `qemu-system-aarch64` / `qemu-system-riscv32` / `qemu-system-riscv64` with semihosting |
 | `-host` | the Linux host (POSIX port) | the native program |
 | `-hwd` | the real board | OpenOCD with the board's configuration (label `hwd`) |
 | `-hwd` manual | the real board, driven by hand | label `hwd-manual`; excluded from `-L hwd` |
@@ -64,17 +65,25 @@ with OpenOCD only (no GDB). Before each AArch hardware test CTest adds
 | `cortexm-nucleof411` | cortexm | ST Nucleo-F411RE | 1× Cortex-M4F | 1 | 4 hwd | on-board ST-Link v2.1 |
 | `cortexm-weactf411` | cortexm | WeAct Studio F411CE | 1× Cortex-M4F | 1 | 5 hwd | DAPLink CMSIS-DAP (or WCH-Link) |
 | `cortexm-weactf412` | cortexm | WeAct Studio F412RE | 1× Cortex-M4F | 1 | 5 hwd | ST-Link |
-| `native` | posix-arch | the Linux host | host threads as CPUs | 4 (`-DNCPU`) | 20 host | — |
+| `riscv-milkv-duo` | riscv | Milk-V Duo 64 MB (Sophgo CV1800B) | 1× T-Head C906, RV64GC | 1 | 20 hwd | Sipeed CMSIS-DAP `d6e7:3507` |
+| `riscv-pico2` | riscv | Raspberry Pi Pico 2 (RP2350) | 2× Hazard3, RV32IMAC | 2 | 21 hwd | Raspberry Pi Debug Probe, the Raspberry Pi OpenOCD |
+| `riscv-pico2-rp2350b-psram` | riscv | WeAct RP2350B, 16 MB flash + 8 MB PSRAM | 2× Hazard3, RV32IMAC | 2 | 18 hwd, 3 hwd-manual | CMSIS-DAP `c251:f001`, the Raspberry Pi OpenOCD |
+| `riscv-visionfive2-lite` | riscv | StarFive VisionFive 2 Lite (JH-7110S) | 4× SiFive U74, RV64GC | 4 | 26 hwd (24 without the Wi-Fi firmware file) | DAPLink or Pico probe |
+| `riscv-mangopi-mq-pro` | riscv | MangoPi MQ-Pro (Allwinner D1) | 1× T-Head C906, RV64GC | 1 | 18 hwd (16 without the Wi-Fi firmware file) | none: `xfel` (USB FEL) |
+| `riscv-ch32v307-evt` | riscv | WCH CH32V307V-EVT | 1× QingKe V4F, RV32IMAFC | 1 | 10 hwd | WCH-LinkE, the WCH OpenOCD |
+| `qemu-riscv64` | riscv | QEMU `virt` | RV64GC | 1 | 17 QEMU | — |
+| `qemu-riscv32` | riscv | QEMU `virt` | RV32IMAC, no FPU (the Hazard3 code) | 1 | 17 QEMU (`mmu-test` SKIP) | — |
+| `synthetic-posix` | posix-arch | the Linux host | host threads as CPUs | 4 (`-DNCPU`) | 16 host, plus 4 SD-image fixtures | — |
 | `2xcortex-m33` | cortexm | QEMU `mps2-an521` | 2× Cortex-M33 | 2 | 4 QEMU | — |
 | `pico2-1cpu` | cortexm | QEMU `mps2-an505` | 1× Cortex-M33 | 1 | 4 QEMU | — |
 | `qemu-cortex-m0` | cortexm | QEMU `mps2-an385` | Cortex-M3 (the platform passes `--cpu cortex-m3`, not an M0) | 1 | 3 QEMU | — |
 | `qemu-cortex-m3` | cortexm | QEMU `mps2-an385` | Cortex-M3 | 1 | 3 QEMU | — |
 | `qemu-cortex-m4f` | cortexm | QEMU `mps2-an386` | Cortex-M4 | 1 | 3 QEMU | — |
 | `qemu-cortex-m7f` | cortexm | QEMU `mps2-an500` | Cortex-M7 | 1 | 3 QEMU | — |
-| `nucleo-f411re`, `nucleo-f767zi`, `nucleo-h743zi`, `raspberrypi-pico` | upstream | the upstream boards | | 1 | (do not configure, §10) | ST-Link / CMSIS-DAP |
+| `nucleo-f411re`, `nucleo-f767zi`, `nucleo-h743zi`, `raspberrypi-pico` | upstream | the upstream boards | | 1 | 3–4 (configure status, §10) | ST-Link / CMSIS-DAP |
 
 Every platform has a `-cmake-gcc-debug` and a `-cmake-gcc-release`
-configuration; `native` also has `-cmake-sys-*`, `-cmake-gccNN-*` and
+configuration; `synthetic-posix` also has `-cmake-sys-*`, `-cmake-gccNN-*` and
 `-cmake-clangNN-*`.
 
 The QEMU machine for the Zero 2 W and Pi 3 B is `raspi3b -smp 4`, for the Pi 4 B `raspi4b -smp 4`; the AArch32 images are
@@ -90,6 +99,13 @@ single-core (`OS_NCPU=1`, no `OS_USE_SMP_SCHEDULER`). Each registers three
 suites: `<platform>-rtos-apis-test`, `-mutex-stress-test` and
 `-cmsis-os-validator-test`. (`2xcortex-m33` and `pico2-1cpu` likewise link the
 local generic M33 core, `micro-os-plus::cortexm-qemu-m33`.)
+
+The two `qemu-riscv*` platforms are the RISC-V port on QEMU's `virt` machine
+(`-M virt -smp 1 -m 128M -bios none`, the console on `-serial stdio`): the
+port's virt board (`micro-os-plus::riscv-qemu-virt-board`, `-virt32-board`)
+and its linker script. They build the RISC-V board tests from
+`platforms/riscv-milkv-duo/tests/` (the ones that need the Duo's silicon are
+`HWD_ONLY` there and get no image) and the six suites (§7a).
 
 ## 3. Probes
 
@@ -134,7 +150,7 @@ it (§5, §6, §8).
 | `mutex-stress` | Several threads take one mutex at random intervals; the test checks that every thread got it and the distribution is sane. |
 | `fp-switch` | Six unpinned threads at three priorities each load their own pattern into s0-s31 and the FPSCR flags, spin long enough to be preempted (and, on SMP, moved to the other core), and check the registers read back unchanged. Needs an FPU; without one it passes with nothing to test. |
 | `cmsis-os-validator` | The Arm CMSIS-RTOS v1 validator (60 test cases: threads, timers, signals, semaphores, mutexes, memory pools, message and mail queues, with interrupt-context cases). On a Cortex-M the interrupt is NVIC IRQ 0; see below for the other cores. |
-| `blinky` | Blinks the LED. Enabled only on `nucleo-f411re` (`platforms/nucleo-f411re/cmake/definitions.cmake`), where it is the case `blinky-test`. |
+| `blinky` | Blinks the LED. Of upstream's platforms only `nucleo-f411re` builds it (`platforms/nucleo-f411re/cmake/definitions.cmake`, the case `blinky-test`); the RISC-V platforms build it as one of their suites (`riscv-milkv-duo`, `riscv-visionfive2-lite`, `riscv-mangopi-mq-pro`, `riscv-ch32v307-evt`, and the two `qemu-riscv*`, §7a). |
 | `instrumentation` | SEGGER SystemView use cases. Enabled only on `nucleo-f411re`, which builds `instrumentation-test` and `rtos-apis-instrumentation-test` but registers no CTest case for them: they are run from SEGGER Ozone with a J-Link (see `tests/sources/instrumentation/README.md`). |
 
 Where each suite runs:
@@ -146,11 +162,11 @@ Where each suite runs:
 | `cortexm-pico2` | qemu, hwd, ram | qemu, hwd, ram | qemu, hwd, ram | SMP 2 on hwd; single on qemu & ram (SRAM load) |
 | `cortexm-pico` | qemu, hwd, ram | qemu, hwd, ram | qemu, hwd, ram | as `cortexm-pico2` |
 | `cortexm-nucleof411`, `cortexm-weactf411`, `cortexm-weactf412` | hwd | hwd | hwd | SMP ×1 |
-| `native` | host (`rtos-apis`, single; `smp-rtos-apis`, SMP 4) | host (`mutex-stress`, single; `smp-mutex-stress`, SMP 4) | host | see §8 |
+| `synthetic-posix` | host (`rtos-apis`, single; `smp-rtos-apis`, SMP 4) | host (`mutex-stress`, single; `smp-mutex-stress`, SMP 4) | host | see §8 |
 | `2xcortex-m33` | QEMU | QEMU | QEMU | SMP 2 |
 | `pico2-1cpu` | QEMU | QEMU | QEMU | single |
 | `qemu-cortex-m0/m3/m4f/m7f` | QEMU | QEMU | QEMU | single (local cortexm port's generic QEMU cores, `OS_NCPU=1`) |
-| `nucleo-*`, `raspberrypi-pico` | yes | yes | yes | single (upstream; these platforms do not configure, §10) |
+| `nucleo-*`, `raspberrypi-pico` | yes | yes | yes | single (upstream; configure status, §10) |
 
 `fp-switch` runs where an M33 FPU does: `cortexm-pico2` and `cortexm-pico2-rp2350b-psram` (qemu, hwd),
 `2xcortex-m33` (QEMU, SMP 2) and `pico2-1cpu` (QEMU, single). On
@@ -168,7 +184,7 @@ boards the validator's main thread keeps the default affinity while every
 thread it creates is on core 0. On the BCM2837 (both Pi ports) its NVIC IRQ 0 is emulated with
 the local Mailbox 1 interrupt, and the Cortex-M DWT cycle counter it probes is
 answered by a RAM page that says "no cycle counter". Both exist only in the
-validator's image (`UOS_CMSIS_OS_VALIDATOR`, `board_test_defines`). On `native`, the validator
+validator's image (`UOS_CMSIS_OS_VALIDATOR`, `board_test_defines`). On `synthetic-posix`, the validator
 xpack's own `SIGUSR1`/`SIGALRM` shims stand in for the NVIC.
 
 ## 5. AArch32 and AArch64 — Raspberry Pi Zero 2 W and Pi 3 B
@@ -365,9 +381,73 @@ destructors while RTOS threads are still alive, which fails
 `assert(empty())` in `double_list::~double_list()`. `_Exit()` is the
 semihosting exit at once.
 
+## 7a. RISC-V
+
+`tests/platforms/riscv-<board>/` (the six boards), `qemu-riscv64/` and
+`qemu-riscv32/` (QEMU `virt`, §2). The Milk-V Duo's tests and the QEMU
+platforms (one hart: the kernel's scalar scheduler) share
+`platforms/riscv-milkv-duo/tests/`; the QEMU platforms build them without the
+`HWD_ONLY` tests:
+
+| Test | What it does | Duo | `qemu-riscv64` | `qemu-riscv32` |
+|---|---|---|---|---|
+| `clock-catchup` | The RTOS clock follows real time across missed ticks (interrupts masked for 100 ms, ten times). | hwd | QEMU | QEMU |
+| `clock-test` | The system tick and `hrclock` against the platform timer. | hwd | QEMU | QEMU |
+| `exc-test` | Exception entry works and the port survives it. | hwd | QEMU | QEMU |
+| `mmu-test` | The Sv39 page tables translate, proven from machine mode. | hwd | QEMU | SKIP (Sv39 needs RV64) |
+| `mos-test1` | The Nucleo-F411RE's single-hart acceptance test (producer/consumer). | hwd | QEMU | QEMU |
+| `mutex-ceiling-test` | A protect-protocol lock refused with `EINVAL` leaves nothing behind. | hwd | QEMU | QEMU |
+| `sc-test-ko` | The Pico 2's single-core kernel-object test. | hwd | QEMU | QEMU |
+| `semihosting-test` | The RISC-V semihosting channel, end to end. | hwd | QEMU | QEMU |
+| `smp-mat-test` | The Pico 2's matrix test, on one hart. | hwd | QEMU | QEMU |
+| `smp_test0` | The bring-up: console, 1 ms tick, a scheduled thread. | hwd | QEMU | QEMU |
+| `smp-test1` | The Pico 2's `smp-test1`, on one hart. | hwd | QEMU | QEMU |
+| `smp-test-nested` | Nested interrupts on the CV1800B's PLIC, timers and UART4. | hwd | — | — |
+| `smp-test-usb-cdc-acm`, `smp-test-usb-hid` | USB device on the CV1800B's DWC2 (TinyUSB); the PC's side runs `usb-host.py`. | hwd | — | — |
+| `blinky`, `fp-switch`, `mutex-stress`, `instrumentation`, `rtos-apis`, `cmsis-os-validator` | The upstream suites (§4). `fp-switch` checks f0–f31 and `fcsr.fflags` where there is an FPU; on `qemu-riscv32` (no FPU) it has nothing to check. The validator's IRQ 0 is the port's software-interrupt line 0 (`src/cmsis-os-validator-support.cpp`). | hwd | QEMU | QEMU |
+
+The other RISC-V boards, `hwd` images only (the tests are each platform's
+`tests/`, the suites `UOS_TESTS_SUITES`):
+
+| Platform | Tests | Notes |
+|---|---|---|
+| `riscv-pico2` | `exc-test`, `sc-test-ko`, `smp-mat-test`, `smp-mat-test-ram`, `smp-test0` … `smp-test5`, `smp-test-ko`, `smp-test-nested`, `smp-test-usb-cdc-acm`, `smp-test-usb-hid`; suites `fp-switch`, `mutex-stress`, `rtos-apis`, `cmsis-os-validator` and their `-ram` variants | the Cortex-M Pico 2's tests on the Hazard3 harts; `smp-test0` has no kernel; `-ram`: run from SRAM; the suites on one hart |
+| `riscv-pico2-rp2350b-psram` | `exc-test`, `psram-exec`, `sc-test-ko`, `smp-mat-test` (and `_200`, `_250`), `smp-test0` … `smp-test5`, `smp-test-ko`, `smp-test-nested`, `smp-test-nested-clock` (and `_200`, `_250`), `smp-test-xip`, `smp-test-xip-core1park`, `smp-test-xip-fs`; suite `fp-switch` | the Pico 2's code; data in the PSRAM, the clock table, the flat file system |
+| `riscv-visionfive2-lite` | the Duo's portable set, `emmc-probe`, `emmc-fs-test`, `smp-test2`, the USB tests (`smp-test-usb-cdc-acm`, `-cdc-file`, `-cdc-file-fs`, `-cdc-net`), `smp-net-ram-disk`, `smp-wifi`, `vf2-wifi-ram-disk`; the six suites | every image on the four U74 (the suites: the platform's start-up starts CPUs 1..3) |
+| `riscv-mangopi-mq-pro` | the Duo's portable set (not `semihosting-test`: no debugger), `wifi-net`, `wifi-ram-disk`; the six suites | ended through the board's `hw_result` (RESULT on UART0, reset into FEL) |
+| `riscv-ch32v307-evt` | `board-basics` (no kernel), `pfic-test`, `smp-test1`, `usb-cdc-stream`; the six suites | the port's PFIC path |
+
+What the boards' own tests do, where the table above only names them (from
+the comment at the top of each test's `main.cpp`):
+
+| Test | Board | What it does |
+|---|---|---|
+| `emmc-probe` | `riscv-visionfive2-lite` | Read only: identifies the VisionFive 2's eMMC, reads the protective MBR, the GPT header and the partition entries, prints every partition, and reports whether the space after Linux's partitions is free; nothing is written. |
+| `emmc-fs-test` | `riscv-visionfive2-lite` | A FAT file system (Chan FatFs 0.13.1) on the VisionFive 2's eMMC, in the space after Linux's partitions: the disk layer maps sector n to the area and refuses anything outside it, so the partitions and the GPT are never touched. |
+| `smp-test2` | `riscv-visionfive2-lite` | The Pico 2 test of the same name, generalised from two cores to the four U74 harts: one worker pinned to each core, each checking on every beat that it runs on its own hart, under the SMP scheduler. |
+| `smp-test-usb-cdc-file` | `riscv-visionfive2-lite` | A file round trip over the VisionFive 2's USB-C CDC-ACM port (TinyUSB, the Cadence USBSS-DRD driver): the PC sends a file, the board keeps it in DDR and sends it back, the PC compares; on all four harts, with the host script started by the run. |
+| `smp-test-usb-cdc-file-fs` | `riscv-visionfive2-lite` | The same round trip as `smp-test-usb-cdc-file`, through the eMMC: the board saves the file on the eMMC FAT file system, reads it back from the card and returns it; the UART lists the file system before and after. |
+| `smp-test-usb-cdc-net` | `riscv-visionfive2-lite` | A USB CDC-ACM console and a real network at once: GMAC0, lwIP, DHCP, ICMP and a TCP echo server, with one thread per job across the four U74 harts. |
+| `smp-net-ram-disk` | `riscv-visionfive2-lite` | Files over Ethernet into a 512 MiB FAT32 RAM disk, under the SMP scheduler on all four U74 harts: GMAC0, the PHY and lwIP; its PC side finds the board on the LAN by its beacon and is started by the run. |
+| `smp-test-xip` | `riscv-pico2-rp2350b-psram` | The board proof of the RAM-resident QSPI flash writer and the flat-fs flash layout on the Hazard3 harts: erase, program and read back sectors of `FLASH_FS` through XIP. |
+| `smp-test-xip-core1park` | `riscv-pico2-rp2350b-psram` | Flash writes while the other core executes from XIP flash: core 0 parks core 1 in SRAM, waits for its acknowledgement, erases and programs, then releases it (the `flash_safe_execute` pattern). |
+| `smp-test-xip-fs` | `riscv-pico2-rp2350b-psram` | The flat file system on real flash: formats `FLASH_FS`, adds three files, lists them, recomputes each CRC-32 through XIP reads, compares the bytes, and finds each file again by name. |
+| `board-basics` | `riscv-ch32v307-evt` | Bring-up without the kernel: boots from flash through the port's kernel-free runtime, checks the clock tree (HSE, PLL as SYSCLK) and reports the measured frequency, the USART1 console and SysTick; it waits for key S2 (`hwd-manual`). |
+| `pfic-test` | `riscv-ch32v307-evt` | The port's PFIC path under the kernel: two unused peripheral interrupts raised by software, one kernel-aware (it posts a semaphore a thread waits on) and one zero-latency (never masked, must not call the kernel). |
+| `usb-cdc-stream` | `riscv-ch32v307-evt` | A file round trip over the high-speed USB port, streamed (the board has 64 KiB of SRAM, so each piece is sent back as it arrives); the PC side, `usb-stream-host.py`, is started by the run. |
+
+The Wi-Fi tests need firmware that is not in the repository (`*.bin`, the
+READMEs beside where it goes); without it they are left out at configure time.
+
+The boards' `hwd` cases: OpenOCD from CTest, as on the Arm boards (the Pico
+2 boards and the CH32V307 with their vendors' OpenOCD forks; the attach of
+the Duo and the VF2 retried; the VF2's per-image facts from the ELF,
+`cmake/uos-elf-facts.cmake`), or `xfel` for the MangoPi; `RUNNING-TESTS.md`
+§7.4 says how each board must be ready.
+
 ## 8. POSIX — native host
 
-`tests/platforms/native/`. Host threads stand in for
+`tests/platforms/synthetic-posix/`. Host threads stand in for
 CPUs: `NCPU` defaults to 4 (`-DNCPU=1` builds everything single-core). All
 cases are `-host`.
 
@@ -388,11 +468,11 @@ cases are `-host`.
 ## 9. How to run
 
 In the kernel's `tests/`, for a configuration `C` such as
-`aarch64-rpi3b-cmake-gcc-debug` (the full list: [`COMMANDS.md`](COMMANDS.md)):
+`aarch64-rpi3b-cmake-gcc-debug` (the full list: [`RUNNING-TESTS.md`](RUNNING-TESTS.md)):
 
 ```sh
-xpm run install --config C && xpm run link-deps --config C
-xpm run prepare --config C && xpm run build --config C
+xpm run install --config C && xpm run link-dependencies --config C
+xpm run setup --config C && xpm run build --config C
 xpm run test --config C                       # every qemu/host case
 cd build/C
 ctest -N                                      # list the cases
@@ -412,8 +492,52 @@ AArch32 and AArch64 Pi Zero 2 W / Pi 3 B / Pi 4 B, the QEMU Cortex-M boards,
 initial failures (`aarch32-rpi3b-smp-pipeline-test-qemu`, the PSRAM board's
 `cmsis-os-validator` on RPi 4 B) passed on rerun.
 
-**Hardware** (2026-11-20, through CTest and OpenOCD; logs in the workspace's
-`hw-check/2026-11-20-*`):
+**RISC-V QEMU** (2026-11-26): `qemu-riscv64` 17/17 and `qemu-riscv32` 16/17
+with `mmu-test` SKIP, Debug and Release (the validator 60/60 on both). The
+six RISC-V boards build all their `hwd` images, Debug and Release (116).
+
+**RISC-V hardware** (2026-11-26, through CTest and the Raspberry Pi OpenOCD):
+the Pico 2 21/21 (2026-11-27; the two USB tests with their host side started by the run);
+through `xfel`, the MangoPi MQ-Pro 16/16, and its two Wi-Fi tests 2/2
+(2026-11-27: the access point from `WIFI_TEST_SSID`/`WIFI_TEST_PASS` on the
+cmake line; `wifi-ram-disk` starts its host script itself); the Milk-V Duo 20/20, its two USB tests with
+`platforms/riscv-pico2/usb-host.py cdc|hid` run beside them; the CH32V307
+10/10 (`board-basics` waits for key S2, `hwd-manual`; `usb-cdc-stream` with
+its `usb-stream-host.py`, started once the new image has enumerated). Since
+then the USB tests start their host side themselves (`cmake/uos-hwd-host.py`):
+the CH32V307's `usb-cdc-stream` passes from CTest alone. The VisionFive 2
+Lite (2026-11-27, Pico JTAG probe, `UOS_VF2_PROBE=picoprobe`): 22/22 with
+`hwd` (all but the network and Wi-Fi tests), the USB ones with their host
+side; the eMMC driver needed two fixes once U-Boot booted from the eMMC: a
+SoC reset of the controller (U-Boot left its internal DMA selected) and
+CMD23 before multi-block transfers (an open-ended read stopped in the card's
+last 4 KiB page). Its network and Wi-Fi tests, 4/4: `smp-wifi` and
+`vf2-wifi-ram-disk` (the access point from `WIFI_TEST_SSID`/`WIFI_TEST_PASS`
+on the cmake line), `smp-test-usb-cdc-net` and `smp-net-ram-disk` (Ethernet,
+after the GMAC driver set the PHY's 1000 Mb/s TX clock inversion itself);
+the two RAM-disk tests start their host script themselves. The WeAct RP2350B (2026-11-27): 18/18 with `hwd`; the
+three clock tests are `hwd-manual` (`smp-test-nested-clock` too: after a cold
+boot it waits for the potentiometer and `y`). They choose the clock once, at
+that gate, run 5 worker beats (the PSRAM block solver is reported, not
+waited for), print RESULT and stop at that clock (parked
+after the reboot into it, which drops OpenOCD); ESC, during the run or once
+stopped, reboots to the gate at the same clock. PASS at 250 MHz on the
+board. The reboot used to leave the other core forced off (PSM `FRCE_OFF`
+survives the watchdog reset): `clocks::init()` now releases both cores. A parked image can
+keep the probe out; the architecture-switch fixture then does a rescue reset
+(`target/rp2350.cfg` `RESCUE`) and programs again.
+
+**Raspberry Pi 4 B, Ethernet** (2026-11-30, in `~/Work_SMP`, through CTest
+and OpenOCD, CMSIS-DAP probe): `eth-net` PASS; `eth-tcp-server` PASS with
+`eth-tcp-host.py`, 262144 bytes (CRC-32 `15aff1b5` on the host and the board)
+and 4 MiB (89.6 Mbit/s each way). The link negotiated **100 Mb/s** full duplex,
+not 1000, with gigabit advertised by the driver: the cause (cable or switch
+port) is not yet known. `eth-tcp-host.py --serial` works only when no terminal
+holds the console port ([`RUNNING-TESTS.md`](RUNNING-TESTS.md) §7.1).
+
+**Hardware** (2026-11-20, through CTest and OpenOCD; logs in
+`workspace-records/hw-check/2026-11-20-*` of the `micro-os-plus-iii-smp2`
+superproject):
 
 | Board | Result |
 |---|---|
@@ -446,5 +570,10 @@ and `wifi-net`), at a 15 MHz CMSIS-DAP JTAG clock; AArch64 Zero 2 W
 automatic, plus the CDC-ACM and HID cases driven from the PC host).
 
 The upstream `nucleo-f411re`, `nucleo-f767zi`, `nucleo-h743zi` and
-`raspberrypi-pico` platforms do not configure (the Cortex-M port does not find
-the kernel through their xpacks path), as on the reference `smp` branch.
+`raspberrypi-pico` platforms did not configure on the reference `smp` branch
+(the Cortex-M port did not find the kernel through their xpacks path). On
+2026-11-30 they configured, with the ports linked by `link-dependencies`, and
+register 4 / 3 / 3 / 3 cases ([`TEST-List.md`](TEST-List.md) §8). On
+2026-12-02, with the suite's third-party packages (`arm-cmsis-core` 5.4.0-7,
+whose Cortex-M target is `xpack-3rd-party::arm-cmsis-core-cortex-m`), all four
+build; they were not run (no board here).

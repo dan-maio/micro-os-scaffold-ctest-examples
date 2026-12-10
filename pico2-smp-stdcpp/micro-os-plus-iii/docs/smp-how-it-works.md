@@ -1492,7 +1492,7 @@ is enough, and it avoids two cores racing to destroy the same thread.
 | | AArch32 | AArch64 | Cortex-M (RP2040/RP2350/SSE-200) | POSIX host |
 |---|---|---|---|---|
 | ISA | ARMv7-A | ARMv8-A (EL1) | ARMv6-M / ARMv8-M | x86-64 / AArch64 host |
-| Example boards | Pi 3B, Zero 2 W, Luckfox Lyra | Pi 3B, Zero 2 W, Pi 4B | Pico, Pico 2, QEMU M33 | `native` |
+| Example boards | Pi 3B, Zero 2 W, Luckfox Lyra | Pi 3B, Zero 2 W, Pi 4B | Pico, Pico 2, QEMU M33 | `synthetic-posix` |
 | Core id | `MPIDR` via CP15 | `MPIDR_EL1` | SIO `CPUID` / SSE-200 CPUID | `thread_local _this_cpu` |
 | IRQ mask | `cpsid i` / `cpsie i` | `msr daifset/daifclr, #2` | `cpsid i` / PRIMASK | block tick/IPI signals |
 | Kernel lock | `LDREX/STREX` word | `LDAXR/STLXR` word | SIO hardware spinlock / `LDREX/STREX` | `__atomic_exchange_n` |
@@ -1595,19 +1595,19 @@ machine it takes through the port headers (`port_cpu_id`,
 
 ## 15.2 Running them
 
-From `micro-os-plus-iii/tests`:
+From `rtos/tests` in the SMP suite:
 
 ```bash
-xpm run test-smp-cmake             # the eight QEMU-capable SMP configurations
-xpm run test-aarch64-rpi4b-cmake   # one board's group
-xpm run test-2xcortex-m33-cmake    # QEMU dual Cortex-M33
-xpm run test-cortexm-pico2-cmake   # RP2350 board/QEMU group
+xpm run test-latest                    # the host and every emulated platform
+xpm run test-aarch64-rpi4b-cmake-gcc   # one board, debug and release, in QEMU
+xpm run test-2xcortex-m33-cmake-gcc    # QEMU dual Cortex-M33
+xpm run test-cortexm-pico2-cmake-gcc   # RP2350, in QEMU
 ```
 
 One configuration, step by step:
 
 ```bash
-xpm run prepare --config aarch64-rpi4b-cmake-gcc-debug
+xpm run setup --config aarch64-rpi4b-cmake-gcc-debug
 xpm run build   --config aarch64-rpi4b-cmake-gcc-debug
 xpm run test    --config aarch64-rpi4b-cmake-gcc-debug
 
@@ -1753,7 +1753,7 @@ No design is free. These are the deliberate limits of this one.
 - `docs/smp-integration/MICRO-OS-PLUS-SMP-VS-SINGLECORE-ANALYSIS.md` — a
   broader analysis of the single-core versus SMP design, with additional
   code-level detail.
-- `docs/STATUS.md` — the measured state of every board and test, including
+- `docs/tests/TESTS-CATALOG.md` §10 — the last measured state of every board and test; `docs/history/STATUS.md`, the migration diary, including
   the bugs that produced several of the rules above.
 - `docs/tests/` — the test harness, board guides and command references.
 

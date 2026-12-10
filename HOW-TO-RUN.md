@@ -15,7 +15,13 @@ published source, `https://github.com/dan-maio/micro-os-plus-iii-smp2.git`
 (commit `be5c50da`, ports as submodules; again from `6284b489` after that
 day's documentation fixes): the kernel, port and device
 sources came out identical, every build passed, and `scaffold.json` now
-records that URL. Each workspace mirrors that source:
+records that URL. On 2026-12-10 all nine were re-scaffolded from the SMP
+suite, `micro-os-plus-iii-suite` (branch `smp`, commit `d409c16`, kernel
+`0d4b24ef`), from its local checkout
+`/home/dan/Work_SMP/micro-os-plus-iii-suite`: every build passed, and every
+QEMU case passed (the boards were not run that day). Their `scaffold.json`
+now records that folder. The workspaces keep the layout below, whichever
+source they come from:
 
 ```text
 <workspace>/
@@ -23,6 +29,8 @@ records that URL. Each workspace mirrors that source:
     tests/platforms/<platform>/ the board: code, linker script, openocd.cfg, tests/
     tests/mtp/                  µTest++ board support
   <arch>/micro-os-plus-iii-*/   the port and device packages
+  3rd-party/<vendor>/<name>/    third-party xPacks the build folder links
+                                (pico2-smp-stdcpp: arm-cmsis-core)
   third_party/                  micro-test-plus/, stateos-stdc++/
   run.sh                        the one entry point
   scripts/env.sh                tool and library paths (generated)
@@ -284,7 +292,7 @@ From the scaffold project, with the command at the end of the workspace's
 ```bash
 cd /home/dan/Work/micro-os-scaffold
 node bin/scaffold.js /home/dan/Work/micro-os-scaffold-ctest-examples \
-  --source 'https://github.com/dan-maio/micro-os-plus-iii-smp2.git' \
+  --source /home/dan/Work_SMP/micro-os-plus-iii-suite \
   --select cortexm-weactf411.mos-test1 \
   --micro-test-plus https://github.com/micro-os-plus/micro-test-plus-xpack.git \
   --micro-test-plus-ref v6.0.0 \
@@ -295,7 +303,9 @@ A re-scaffold keeps the local tests and their `tests.local.cmake`. It does
 not touch the nested workspaces or the hand-written guides (`HOW-TO-RUN.md`,
 `STDCXX.md`, `ARCHITECTURE.md`).
 
-The source is `micro-os-plus-iii-smp2`, whose four ports are git
-submodules. The URL is cloned with its submodules (by `micro-os-scaffold`
-6451e708 or later); a local clone made with `git clone --recursive` works
-too. `WORKING-WITH-REMOTE.md` section 6.1 has the commands.
+The source is the SMP suite, `micro-os-plus-iii-suite` (branch `smp`),
+checked out in `/home/dan/Work_SMP/micro-os-plus-iii-suite`: the kernel and
+its tests in `rtos/`, the ports and device packages in `targets/`, the
+third-party xPacks in `3rd-party/`, all as submodules. The scaffolder reads
+it from `micro-os-scaffold` 2026-12-10 on. `WORKING-WITH-REMOTE.md` section
+6.1 has the commands.

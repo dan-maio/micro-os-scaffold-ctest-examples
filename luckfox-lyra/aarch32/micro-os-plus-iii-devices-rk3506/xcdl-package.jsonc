@@ -1,0 +1,28 @@
+{
+  "$schema": "https://xpack.github.io/xcdl/schemas/xcdl-2.0.0.json",
+  "minimumXcdlRequired": "2.0.0",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Liviu Ionescu. All rights reserved.",
+  "cdlComponents": [
+    {
+      "id": "micro-os-plus.iii-devices-rk3506-sd-posix",
+      "display": "RK3506 SD card",
+      "description": "The RK3506 DW-MMC card as a posix-io block device.",
+      "publicIncludeFolders": [
+        "soc/rk3506/include"
+      ],
+      "sourceFiles": [
+        "soc/rk3506/src/sdmmc.cpp",
+        "soc/rk3506/src/sd_dwmmc.cpp"
+      ],
+      "publicDefines": [
+        "SD_BACKEND_DWMMC"
+      ],
+      "dependencies": [
+        "micro-os-plus.devices-storage-sd",
+        "micro-os-plus.devices-storage-posix"
+      ],
+      "alias": "micro-os-plus::devices-rk3506-sd-posix"
+    }
+  ]
+}

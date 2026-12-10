@@ -1,31 +1,32 @@
 {
   "schemaVersion": 2,
   "layout": "v2",
-  "generatedAt": "2026-11-26T06:31:28.102Z",
+  "generatedAt": "2026-12-10T09:08:38.051Z",
   "generator": {
     "name": "micro-os-scaffold",
     "version": "1.0.0",
     "cli": "/home/dan/Work/micro-os-scaffold/bin/scaffold.js"
   },
-  "sourceRoot": "/home/dan/.cache/micro-os-scaffold/24cf47fee501/micro-os-plus-iii-smp2",
+  "sourceRoot": "/home/dan/Work_SMP/micro-os-plus-iii-suite",
+  "sourceCommit": "d409c16",
   "destination": "/home/dan/Work/micro-os-scaffold-ctest-examples/weactf411-spi-stdcpp",
   "kernel": {
     "dir": "micro-os-plus-iii",
     "version": "7.2.0-pre.1",
-    "commit": "6284b48"
+    "commit": "0d4b24ef"
   },
   "packages": [
     {
       "id": "micro-os-plus-iii-cortexm",
       "dir": "cortexm/micro-os-plus-iii-cortexm",
       "version": "2.0.0-pre.1",
-      "commit": "a59271c"
+      "commit": "9a29944"
     },
     {
       "id": "micro-os-plus-iii-devices-stm32f4",
       "dir": "cortexm/micro-os-plus-iii-devices-stm32f4",
       "version": "0.1.0-pre.1",
-      "commit": "6284b48"
+      "commit": "578abea"
     }
   ],
   "selection": [
@@ -93,27 +94,27 @@
           {
             "rule": "linker script: .init_array kept, with __init_array_start/__init_array_end",
             "ok": true,
-            "evidence": "micro-os-plus-iii/tests/platforms/cortexm-weactf411/device/linker-scripts/linker.ld"
+            "evidence": "rtos/tests/platforms/cortexm-weactf411/device/linker-scripts/linker.ld"
           },
           {
             "rule": "linker script: heap region _Heap_Begin .. _Heap_Limit",
             "ok": true,
-            "evidence": "micro-os-plus-iii/tests/platforms/cortexm-weactf411/device/linker-scripts/linker.ld"
+            "evidence": "rtos/tests/platforms/cortexm-weactf411/device/linker-scripts/linker.ld"
           },
           {
             "rule": "boot code runs the static constructors",
             "ok": true,
-            "evidence": "micro-os-plus-iii/src/startup/startup.cpp"
+            "evidence": "rtos/src/startup/startup.cpp"
           },
           {
             "rule": "the heap is given to the µOS++ free store (malloc) at start-up",
             "ok": true,
-            "evidence": "micro-os-plus-iii/src/startup/initialise-free-store.cpp"
+            "evidence": "rtos/src/startup/initialise-free-store.cpp"
           },
           {
             "rule": "sbrk () over _Heap_Begin .. _Heap_Limit",
             "ok": true,
-            "evidence": "micro-os-plus-iii/src/libc/_sbrk.c"
+            "evidence": "rtos/src/libc/_sbrk.c"
           }
         ],
         "console": {
@@ -165,8 +166,6 @@
       "micro-os-plus-iii/tests/platforms/cortexm-weactf411/tests/tests.local.cmake"
     ]
   },
-  "sourceUrl": "https://github.com/dan-maio/micro-os-plus-iii-smp2.git",
-  "sourceBranch": null,
   "build": {
     "results": [
       {

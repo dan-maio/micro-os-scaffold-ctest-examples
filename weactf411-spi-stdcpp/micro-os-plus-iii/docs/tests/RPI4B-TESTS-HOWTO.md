@@ -22,8 +22,8 @@ The hardware tests use the configuration's
 
 ## 1. Get the sources
 
-The workspace layout and the one-time `xpm link` of each package are in
-[`COMMANDS.md`](COMMANDS.md) §1–§2. The Pi 4 B needs the kernel, the AArch64
+The workspace layout and the one-time setup are in
+[`RUNNING-TESTS.md`](RUNNING-TESTS.md) §1–§2. The Pi 4 B needs the kernel, the AArch64
 port and the device packages `micro-os-plus-iii-devices-bcm283x` and
 `micro-os-plus-iii-devices-storage`.
 
@@ -105,8 +105,8 @@ T=smp_mem_test                         # the test of your choice
 
 ```sh
 xpm run install   --config $C    # the pinned aarch64 GCC and QEMU -> build/$C/xpacks
-xpm run link-deps --config $C    # the port and the device packages -> build/$C/xpacks
-xpm run prepare   --config $C    # CMake configure; finds the test folders
+xpm run link-dependencies --config $C    # the port and the device packages -> build/$C/xpacks
+xpm run setup   --config $C    # CMake configure; finds the test folders
 ```
 
 - Debug and release are separate folders, so each needs all three steps.
@@ -121,7 +121,7 @@ xpm run prepare   --config $C    # CMake configure; finds the test folders
 | one image only | `PATH="$PWD/build/$C/xpacks/.bin:$PATH" cmake --build build/$C --target $T-hwd` (or `$T-qemu`) |
 | list the test cases | `ctest --test-dir build/$C -N` |
 
-After you add or rename a test folder, run `xpm run prepare --config $C` again.
+After you add or rename a test folder, run `xpm run setup --config $C` again.
 
 ## 5. Run
 
@@ -173,7 +173,7 @@ the client reads the address and the board's CRC from the console itself; use
 that only when no terminal is open on the port.
 
 Options, given at configure time
-(`xpm run prepare --config $C`, then `cmake -D NAME=value build/$C`):
+(`xpm run setup --config $C`, then `cmake -D NAME=value build/$C`):
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -218,14 +218,20 @@ are normal.
 | Goal | Command |
 |---|---|
 | remove the build outputs (keeps toolchain and CMake cache) | `xpm run clean --config $C` |
-| configure again | `xpm run prepare --config $C` |
+| configure again | `xpm run setup --config $C` |
 
 **Results**
 
 - **Pass:** `RESULT: PASS`, followed by `100% tests passed`.
 - **Fail:** `RESULT: FAIL` or a timeout. Read the `ctest -V` output, then the UART.
 
-Latest results (2026-11-20): all QEMU cases pass (the known flaky
+Latest Ethernet run (2026-11-30, `~/Work_SMP`): `eth-net` and `eth-tcp-server`
+PASS; the client was given the address (`eth-tcp-host.py 192.168.1.191`)
+because a terminal held the console port, and passed with 262144 bytes and
+with 4 MiB at 89.6 Mbit/s each way. The link came up at 100 Mb/s full duplex
+(`[NET] link up: 100 Mbit/s full duplex`), not at 1000.
+
+Latest full results (2026-11-20): all QEMU cases pass (the known flaky
 `cmsis-os-validator` failed once and passed on rerun), and 22/22 on the board
 through CTest/OpenOCD: 19 automatic tests plus `eth-net`,
 `eth-tcp-server` and `usb_big_test`.
@@ -244,7 +250,7 @@ The five repositories were cloned from `github.com/dan-maio` (branch `smp`) into
 | Command | Debug | Release |
 |---|---|---|
 | `xpm install --config $C` | ✅ | ✅ |
-| `xpm run prepare --config $C` | ✅ | ✅ |
+| `xpm run setup --config $C` | ✅ | ✅ |
 | one image (`cmake --build … --target $T-hwd`) | ✅ | ✅ |
 | `xpm run build --config $C` | ✅ | ✅ |
 | `ctest -N` (list) | ✅ | ✅ |
@@ -264,7 +270,7 @@ The five repositories were cloned from `github.com/dan-maio` (branch `smp`) into
 |---|---|---|
 | `npm install`, `xpm install` | ✅ | ✅ |
 | `xpm install --config $C` | ✅ | ✅ |
-| `xpm run prepare --config $C` | ✅ | ✅ |
+| `xpm run setup --config $C` | ✅ | ✅ |
 | `xpm run build --config $C` | ✅ 32 images | ✅ 32 images |
 | `xpm run test --config $C` (all QEMU) | ✅ 16/16 passed, 212 s | ✅ 16/16 passed, 211 s |
 | `UOS_HW_ADAPTER_KHZ=15000 xpm run test-smp_test2-hwd --config $C` (board) | ✅ `RESULT: PASS`, 14 s | — |
@@ -277,10 +283,10 @@ The six repositories were cloned as in §1b into `/tmp/rpi4b-local`, with no fil
 
 | Command | Debug | Release |
 |---|---|---|
-| without the devices clone: `xpm run prepare --config $C` | ❌ `Cannot find source file … drivers/src/sd.cpp` | ❌ same |
+| without the devices clone: `xpm run setup --config $C` | ❌ `Cannot find source file … drivers/src/sd.cpp` | ❌ same |
 | `npm install`, `xpm install` | ✅ | ✅ |
 | `xpm install --config $C` | ✅ | ✅ |
-| `xpm run prepare --config $C` | ✅ | ✅ |
+| `xpm run setup --config $C` | ✅ | ✅ |
 | `xpm run build --config $C` | ✅ 32 images | ✅ 32 images |
 | `xpm run test --config $C` (all QEMU) | ✅ 16/16 passed, 212 s | ✅ 16/16 passed, 212 s |
 | board `smp_test3-hwd`, 15 MHz (`ctest … -R aarch64-rpi4b-smp_test3-hwd`) | ✅ `RESULT: PASS`, 24 s | — |
@@ -295,7 +301,7 @@ The `sh` blocks of this file were extracted unchanged and run as one script with
 | Step (debug) | Result |
 |---|---|
 | §1a: 5× `git clone`, `npm install`, `xpm install` | ✅ |
-| §3: `xpm install --config $C`, `xpm run prepare --config $C` | ✅ |
+| §3: `xpm install --config $C`, `xpm run setup --config $C` | ✅ |
 | §4: `xpm run build --config $C` | ✅ |
 | §5: `xpm run test --config $C` | ✅ 16/16 passed |
 | §5: `xpm run test-smp_mem_test-qemu --config $C` | ✅ |

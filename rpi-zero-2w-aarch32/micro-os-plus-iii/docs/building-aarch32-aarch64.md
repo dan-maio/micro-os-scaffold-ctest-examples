@@ -11,7 +11,9 @@ tests of their own.
 ## 1. Get the sources
 
 Each architecture package keeps **no copy** of the kernel, and the drivers
-are separate device packages:
+are separate device packages. They can sit side by side in the workspace, or
+grouped by architecture as below (both layouts:
+[`tests/RUNNING-TESTS.md`](tests/RUNNING-TESTS.md) §1):
 
 ```text
 <workspace>/
@@ -24,19 +26,20 @@ are separate device packages:
     └── micro-os-plus-iii-devices-storage/ the SD card as a posix-io block device
 ```
 
-Register each package once with xpm (in its folder: `xpm link`), then link
-them into the configurations that use them:
+Link them into the configurations that use them (no `xpm link` is needed:
+`link-dependencies` finds each package next to the kernel, or one folder down, and
+links it with a relative path):
 
 ```sh
 cd <workspace>/micro-os-plus-iii/tests
 xpm run install   --config aarch64-rpi4b-cmake-gcc-debug
-xpm run link-deps --config aarch64-rpi4b-cmake-gcc-debug
+xpm run link-dependencies --config aarch64-rpi4b-cmake-gcc-debug
 ```
 
-`link-deps` links the port, `-devices-storage` and the SoC packages
+`link-dependencies` links the port, `-devices-storage` and the SoC packages
 (`-devices-bcm283x`; on AArch32 also `-devices-rk3506`) into
 `build/<configuration>/xpacks/@micro-os-plus/`. The full install sequence is
-in [`tests/COMMANDS.md`](tests/COMMANDS.md) §2.
+in [`tests/RUNNING-TESTS.md`](tests/RUNNING-TESTS.md) §2.
 
 ## 2. Tools
 
@@ -63,14 +66,14 @@ with a debug and a release configuration:
 
 ```sh
 cd <workspace>/micro-os-plus-iii/tests
-xpm run prepare --config aarch32-rpi3b-cmake-gcc-debug
+xpm run setup --config aarch32-rpi3b-cmake-gcc-debug
 xpm run build   --config aarch32-rpi3b-cmake-gcc-debug
 ```
 
 or a whole board, debug and release, prepared, built and tested under QEMU:
-`xpm run test-aarch32-rpi3b-cmake` (and `test-aarch64-rpi4b-cmake`, … ;
-`xpm run test-smp-cmake` for all the emulated SMP boards). The Lyra has
-`xpm run build-aarch32-luckfox-lyra-cmake`.
+`xpm run test-aarch32-rpi3b-cmake-gcc` (and `test-aarch64-rpi4b-cmake-gcc`, … ;
+`xpm run test-latest` for every emulated platform). The Lyra, a hardware-only
+board, has `xpm run build-aarch32-luckfox-lyra-cmake-gcc`.
 
 The Pi 3 B platforms use the Zero 2 W's board code with `BOARD_RPI3B` and
 their own linker script. The board facts (flags, CPU count, linker scripts,
@@ -246,7 +249,7 @@ Hardware exercised paths QEMU cannot, and five of them were real:
 | **`kOutChunkMax` overflowed `PKTCNT`** | `D{I,O}EPTSIZ` is bounded by *two* fields. This core reports `GHWCFG3 = 0x0ff000e8`: XFRSIZ 19 bits (524287 bytes) but PKTCNT **10 bits — 1023 packets**, so 65472 bytes at full speed. The old `0x7F000` was sized against XFRSIZ alone and against 512-byte packets, and asked for 8128 packets in a 10-bit field. A 1 MiB transfer stored 61440 bytes, truncated. 65536 was the last size to pass because it overflows the field by exactly one packet. |
 
 `DEBUG_BOOT` is off by default in the `hwd` builds — each early-boot marker is
-a semihosting trap. `-D UOS_DEBUG_BOOT=ON` on `prepare` restores them for
+a semihosting trap. `-D UOS_DEBUG_BOOT=ON` on `setup` restores them for
 board bring-up.
 
 ## 6. Adding a test
