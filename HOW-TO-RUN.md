@@ -157,6 +157,22 @@ The workspaces:
       to the host's.
   - This confirms the bcm283x USB driver fix (`027acb3`) for the AArch32
     driver too.
+  - Again on 2026-12-10, from the SMP suite (`d409c16`, kernel
+    `0d4b24ef`): 7/7 on the board at the first run with the board booted
+    in 32-bit mode, each after its reset fixture, no JTAG errors.
+    - `mtp-args` 10/10, `mtp-example` 27/27, `mtp-smp` 78/78 (3.93x,
+      673 ms and 171 ms), `mtp-stdcpp` 75/75, `sd_test` passed.
+    - `usb_test`: `host_xfer.py --sizes 0,1,511,512,513,1024,65536`, every
+      round trip matched, 34 s; `usb-sd-stdcpp` (local): the full matrix
+      to 1 MiB, every round trip matched, 7.3 s. Driven as for the AArch64
+      workspace above.
+  - The AArch32 workspaces need the board booted in 32-bit mode. Booted in
+    64-bit mode (after the AArch64 tests), OpenOCD reports the cores
+    "halted in AArch64 state ... EL2H" instead of "ARM state ...
+    Hypervisor"; it loads the 32-bit image, resumes, and the link fails
+    ("error writing USB data", "CMSIS-DAP command CMD_DAP_JTAG_SEQ
+    failed"); the next reset fixtures then fail too. Three attempts failed
+    this way on 2026-12-10, and a probe reset (`usbreset`) did not help.
 
 The hand-made tests are **local tests**. `scripts/local-tests.txt` lists
 them, and `micro-os-plus-iii/tests/platforms/<p>/tests/tests.local.cmake`
