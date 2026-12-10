@@ -125,6 +125,21 @@ The workspaces:
     transfer. It is fixed in the source's bcm283x device package
     (`027acb3`: the driver receives into its own aligned buffer). The
     test's `README.md` has the details.
+  - Again on 2026-12-10, from the SMP suite (`d409c16`, kernel
+    `0d4b24ef`): 7/7 on the board, each after its reset fixture.
+    - `mtp-args` 10/10, `mtp-example` 27/27, `mtp-smp` 78/78 (3.84x,
+      561 ms and 146 ms), `mtp-stdcpp` 75/75, `sd_test` passed.
+    - `usb-sd-stdcpp` (local): `host_xfer.py`'s full matrix (0 B to
+      1 MiB), every round trip matched, 7.5 s.
+    - `usb_test`: `host_xfer.py --sizes 0,1,511,512,513,1024,65536`, every
+      round trip matched, 38 s. Without 1 MiB: its console dump of a
+      1 MiB file takes about 5 minutes (the suite's `host_xfer.py` waits
+      for it).
+  - Driving the USB tests: start the test (`./run.sh --no-build -R
+    usb_test-hwd`), wait for the gadget (`lsusb -d 1d6b:0104`) to come back
+    after the reset, then run `host_xfer.py` from the test's folder.
+    `host_xfer.py` ends the test itself (its last PING terminates); a
+    `send_file.py --terminate` after it fails, the board having stopped.
 
 - `rpi-zero-2w-aarch32-usb-stdcpp/`: the same as the previous workspace, on
   the Zero 2 W in AArch32 mode.
