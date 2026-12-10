@@ -180,6 +180,15 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
   - Again on 2026-11-26, from the smp2 source (`6284b489`): 6/6 passed
     at the first run, with the same counts and the same speed-up (1.99x,
     450 ms and 226 ms).
+  - Again on 2026-12-10, from the SMP suite (`d409c16`, kernel
+    `0d4b24ef`): the first full run 5/6. `mtp-stdcpp`, straight after
+    `mtp-smp`, passed suites 00 to 03 and stopped at the start of suite 04
+    ("std::mutex + lock_guard: no lost increment across threads"); OpenOCD
+    ended the run after 18 s (timeout 300 s) with no fault or error
+    message, so CTest did not see `RESULT: PASS`. Then `mtp-stdcpp` alone
+    passed 3 times in 3, and two more full runs passed 6/6, with the same
+    counts and the same speed-up (1.99x, 450 ms and 226 ms). The cause is
+    not known yet; the earlier runs of this test had not stopped.
   - The first run failed `mtp-args` with `argc=0`: the Pico 2's `boot.S`
     calls `main (0, NULL)` and skips the kernel's `startup ()`, which is
     what reads the command line. The µTest++ support now links Cortex-M
