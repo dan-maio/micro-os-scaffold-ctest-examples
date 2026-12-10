@@ -189,6 +189,12 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     passed 3 times in 3, and two more full runs passed 6/6, with the same
     counts and the same speed-up (1.99x, 450 ms and 226 ms). The cause is
     not known yet; the earlier runs of this test had not stopped.
+    A loop of 10 more runs of `mtp-smp` then `mtp-stdcpp` passed 10 of 10
+    (`mtp-stdcpp` 28.8 s each): 15 of 16 runs that day. A fault would
+    have hung until the timeout (the default handlers in `boot.S` loop), so
+    the early end means the test ended through `_Exit ()` (semihosting
+    exit). The runner keeps only the `RESULT:` line, not OpenOCD's exit
+    status, which would say what it reported.
   - The first run failed `mtp-args` with `argc=0`: the Pico 2's `boot.S`
     calls `main (0, NULL)` and skips the kernel's `startup ()`, which is
     what reads the command line. The µTest++ support now links Cortex-M
