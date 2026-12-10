@@ -97,6 +97,25 @@ The workspaces:
     `mtp-example` 196 s, `mtp-smp` 378 s.
   - The source gives each Lyra hardware case a 1200 s CTest timeout, which
     only matters when a test hangs.
+  - Again on 2026-12-10, from the SMP suite (`d409c16`, kernel
+    `0d4b24ef`): all 24 hardware cases passed (the 8 Lyra tests, the 13
+    shared ones, the 3 µTest++ ones), each after its reset fixture.
+    - `mtp-args` 10/10 (148 s), `mtp-example` 27/27 (196 s), `mtp-smp`
+      75/75 (378 s), speed-up 2.90x on 3 cores (349 ms on one core,
+      120 ms on three).
+    - `smp_test6` and `smp_test7` driven from the host: a random 64 KiB
+      file with `usb_test_host --big`, echoed back identical for both.
+    - In the first full run `mtp-example` hung at its end: the board had
+      printed `RESULT: PASS` on the UART (35.8 s), but the semihosting copy
+      that CTest waits for never came, the keep-alive poll
+      notwithstanding. Alone it then passed; the other 23 did not hang.
+  - Driving the USB tests: build the host tool once (`make` in
+    `.../tests/smp_test6/host/`), start the test, wait for the gadget
+    (`lsusb -d 2207:0019`, "Lyra USB-SD Logger"), then run
+    `output/usb_test_host --big <file>`; the echo is saved as
+    `<file>.bak`. `smp_test6` passes once the host configures the gadget
+    (Linux does it on enumeration), then gives the tool 60 s, so it passes
+    without the tool too; `smp_test7` waits up to 120 s for it.
 
 - `rpi-zero-2w-aarch64-usb-stdcpp/`: Raspberry Pi Zero 2 W, AArch64,
   USB gadget + SD card.
