@@ -219,6 +219,21 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
   - `smp-mat-test` passed, `mtp-args` 10/10, `mtp-example` 27/27.
   - `mtp-smp` 78/78, speed-up 3.92x on 4 cores (672 ms on one core, 171 ms
     on four); `mtp-stdcpp` 75/75.
+  - Again on 2026-12-10, from the SMP suite (`d409c16`, kernel
+    `0d4b24ef`): every test passed, with the same counts and speed-up, but
+    not all 5 in one run. Four failures that day, none of them in the code:
+    - twice the JTAG link dropped during a test (`mtp-args` after the
+      resume, `smp-mat-test` during the load: "Invalid ACK (7)", the
+      second time followed by a USB write error to the probe);
+    - twice every reset step failed with "JTAG scan chain interrogation
+      failed: all zeroes" (nothing answered on JTAG), so the tests were
+      not run;
+    - once `mtp-smp` measured 3.10x on 4 cores (217 ms on four), below its
+      3.20x limit; it then passed 4 times out of 4 at 3.92-3.93x.
+  - After the JTAG link was fixed, the three tests that had failed passed
+    together, 6/6 with their reset fixtures: `mtp-args` 10/10, `mtp-smp`
+    78/78 (3.93x, 673 ms and 171 ms), `smp-mat-test` passed;
+    `mtp-example` 27/27 and `mtp-stdcpp` 75/75 had passed earlier that day.
 - **Zero 2 W AArch64** (`rpi-zero-2w-aarch64`, same command): 4/4 passed.
   - `smp-mat-test` passed, `mtp-args` 10/10, `mtp-example` 27/27.
   - `mtp-smp` 78/78, speed-up 3.84x on 4 cores (561 ms on one core, 146 ms
