@@ -83,7 +83,7 @@ removing the build tree.
 | a test that survives a re-scaffold | its folder as above, its name in `scripts/local-tests.txt`, its settings in `tests.local.cmake` next to `tests.cmake` (`board_test_libs_local`, `board_test_defines_local`, ...) | the generated hooks ask the `_local` twins first |
 | any other file kept across re-scaffolds | `keep <path>` in `scripts/local-tests.txt` | the scaffolder sets it aside and puts it back |
 | board code | `micro-os-plus-iii/tests/platforms/aarch64-rpi4b/src/`, `include/`; the board facts in `cmake/board.cmake` | the platform library |
-| a shared test for several boards | `micro-os-plus-iii/tests/sources/<name>/`, named in the platform's `UOS_TESTS_SOURCES` | the builder |
+| a shared test for several boards | `micro-os-plus-iii/tests/sources/<name>/`, named in the platform's `UOS_TESTS_SOURCES` (in its `cmake/artefacts.cmake`) | the builder |
 | kernel, port, device code | `micro-os-plus-iii/src/`, the port and device package folders | the CMake INTERFACE libraries |
 
 Code changed outside a local test or a `keep` path is replaced by the next re-scaffold:

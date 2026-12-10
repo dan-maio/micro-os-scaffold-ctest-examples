@@ -214,6 +214,11 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     same as on 2026-11-24 (same functions, same sizes; only the data is
     0x410 bytes lower, from the shorter build path), and the 2026-11-24
     build passed `mtp-smp` 5 of 5 on the board the same day.
+  - Again on 2026-12-10, from the SMP suite (`d409c16`, kernel
+    `0d4b24ef`), JTAG probe on Pico: 8/8 passed (the 4 tests and their 4
+    reset fixtures), the first board run of code built from the suite.
+    `mtp-args` 10/10, `mtp-example` 27/27, `mtp-smp` 78/78, speed-up 3.84x
+    (561 ms on one core, 146 ms on four), the same as before.
 
 Every workspace has now passed on its board since the move to the new
 layout. The two `*-usb-stdcpp` workspaces and `luckfox-lyra` have their own

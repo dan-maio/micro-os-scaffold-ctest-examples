@@ -34,6 +34,8 @@ It is written for someone who has to maintain this port, adapt it to another boa
 > | `micro-os-plus-iii-<arch>/test/CMakeLists.txt` (the port's test builder) | `micro-os-plus-iii/tests/board-tests/CMakeLists.txt` (one builder, the same hooks) |
 > | `micro-os-plus-iii-<arch>/test/mtp/` | `micro-os-plus-iii/tests/mtp/` |
 > | `test_smpl/run-qemu.sh`, `run-hw.sh`, the board's `hw.sh` | CTest runs QEMU and OpenOCD itself: `micro-os-plus-iii/tests/cmake/uos-tests-run.cmake` and `uos-hwd.tcl`; the µTest++ command line is added there (marked `SCAFFOLD µTest++`) |
+> | the port's `test/CMakeLists.txt`, the platform's `CMakeLists.txt` (`add_test`, the test lists) | the platform's `cmake/artefacts.cmake` (since 2026-12-10, from the SMP suite): the `UOS_TESTS_*` lists and `uos_tests_add_qemu ()` / `uos_tests_add_hwd ()` for each test |
+> | the source workspace (`/home/dan/Desktop/micro-os-plu-iii-smp-pr-github`) | the SMP suite, `/home/dan/Work_SMP/micro-os-plus-iii-suite` (branch `smp`; `HOW-TO-RUN.md`, "Rebuilding a workspace") |
 >
 > The chapters on the runner scripts describe the old shell runners. The steps are
 > the same (halt, enable semihosting, load, resume, read `RESULT:`), but CTest now
