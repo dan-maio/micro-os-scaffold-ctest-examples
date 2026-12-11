@@ -43,6 +43,14 @@ elseif (NOT _loader STREQUAL "jtag" AND NOT _loader STREQUAL "")
   message (FATAL_ERROR "UOS_MQPRO_LOADER=${_loader}: jtag or xfel.")
 endif ()
 
+# The SD card tests (-DNEEDS_CARD=1) cannot run over JTAG: the probe is wired
+# to the microSD pins, so there is no card. They report SKIP; run them with
+# UOS_MQPRO_LOADER=xfel and the card in.
+if (NEEDS_CARD)
+  message ("RESULT: SKIP (needs the microSD card: UOS_MQPRO_LOADER=xfel, card in)")
+  return ()
+endif ()
+
 foreach (_v XFEL OPENOCD OCD_CFG READELF ELF WORK SECS)
   if (NOT DEFINED ${_v})
     message (FATAL_ERROR "jtag-run.cmake: ${_v} is not set.")

@@ -1,21 +1,27 @@
 {
   "schemaVersion": 2,
   "layout": "v2",
-  "generatedAt": "2026-12-11T05:03:09.406Z",
+  "generatedAt": "2026-12-11T06:11:57.484Z",
   "generator": {
     "name": "micro-os-scaffold",
     "version": "1.0.0",
     "cli": "/home/dan/Work/micro-os-scaffold/bin/scaffold.js"
   },
   "sourceRoot": "/home/dan/Work_SMP/micro-os-plus-iii-suite",
-  "sourceCommit": "d409c16",
+  "sourceCommit": "82215b5",
   "destination": "/home/dan/Work/micro-os-scaffold-ctest-examples/riscv-mangopi-mq-pro",
   "kernel": {
     "dir": "micro-os-plus-iii",
     "version": "7.2.0-pre.1",
-    "commit": "0d4b24ef"
+    "commit": "5a89ddaa"
   },
   "packages": [
+    {
+      "id": "micro-os-plus-iii-devices-storage",
+      "dir": "common/micro-os-plus-iii-devices-storage",
+      "version": "0.1.0-pre.1",
+      "commit": "6bbe18c"
+    },
     {
       "id": "micro-os-plus-iii-riscv",
       "dir": "riscv/micro-os-plus-iii-riscv",
@@ -40,6 +46,10 @@
         "smp_test0",
         "wifi-net",
         "wifi-ram-disk",
+        "sd_test",
+        "smp-mat-sdcard-test",
+        "smp-num-test",
+        "smp-pipeline-test",
         "blinky",
         "fp-switch",
         "mutex-stress",
@@ -115,34 +125,54 @@
           "selectionId": "27.13"
         },
         {
-          "app": "blinky",
-          "kind": "suite",
+          "app": "sd_test",
+          "kind": "portable",
           "selectionId": "27.14"
         },
         {
-          "app": "fp-switch",
-          "kind": "suite",
+          "app": "smp-mat-sdcard-test",
+          "kind": "portable",
           "selectionId": "27.15"
         },
         {
-          "app": "mutex-stress",
-          "kind": "suite",
+          "app": "smp-num-test",
+          "kind": "portable",
           "selectionId": "27.16"
         },
         {
-          "app": "instrumentation",
-          "kind": "suite",
+          "app": "smp-pipeline-test",
+          "kind": "portable",
           "selectionId": "27.17"
         },
         {
-          "app": "rtos-apis",
+          "app": "blinky",
           "kind": "suite",
           "selectionId": "27.18"
         },
         {
-          "app": "cmsis-os-validator",
+          "app": "fp-switch",
           "kind": "suite",
           "selectionId": "27.19"
+        },
+        {
+          "app": "mutex-stress",
+          "kind": "suite",
+          "selectionId": "27.20"
+        },
+        {
+          "app": "instrumentation",
+          "kind": "suite",
+          "selectionId": "27.21"
+        },
+        {
+          "app": "rtos-apis",
+          "kind": "suite",
+          "selectionId": "27.22"
+        },
+        {
+          "app": "cmsis-os-validator",
+          "kind": "suite",
+          "selectionId": "27.23"
         }
       ]
     }
@@ -157,6 +187,16 @@
   ],
   "pruned": [],
   "regenerateOptions": [],
+  "localTests": {
+    "file": "scripts/local-tests.txt",
+    "tests": [],
+    "keep": [
+      "micro-os-plus-iii/tests/platforms/riscv-mangopi-mq-pro/jtag",
+      "micro-os-plus-iii/tests/platforms/riscv-mangopi-mq-pro/cmake/jtag-run.cmake",
+      "micro-os-plus-iii/tests/platforms/riscv-mangopi-mq-pro/cmake/artefacts.cmake"
+    ],
+    "hookFiles": []
+  },
   "build": {
     "results": [
       {

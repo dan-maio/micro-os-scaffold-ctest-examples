@@ -196,9 +196,14 @@ The workspaces:
 
 - `riscv-mangopi-mq-pro/`: MangoPi MQ-Pro (Allwinner D1, one T-Head C906,
   RV64GC), hardware only; added 2026-12-11.
-  - The whole platform: 18 hardware cases (its 12 board tests and
-    upstream's 6 suites; `semihosting-test` is QEMU-only and this platform
-    has no QEMU cases). No µTest++: its board support needs a debugger for
+  - The whole platform: 22 hardware cases (its 12 board tests, the 4
+    portable SD card tests `sd_test`, `smp-mat-sdcard-test`, `smp-num-test`
+    and `smp-pipeline-test`, and upstream's 6 suites; `semihosting-test` is
+    QEMU-only and this platform has no QEMU cases). Re-scaffolded
+    2026-12-11 from the suite's `82215b5` (kernel `5a89ddaa`), which added
+    the SD card tests: the card is `/dev/sd` through the board's SDC0
+    driver, and its FAT partition (MBR or GPT) is mounted at `/sd/`; the
+    tests write only in `/sd/tests/`. No µTest++: its board support needs a debugger for
     the command line and the report, and this board has none.
   - The suite's runner, `cmake/xfel-run.cmake`, uses no debugger: it loads
     each image with `xfel` (the Allwinner FEL USB loader, `/usr/bin/xfel`);
@@ -228,8 +233,9 @@ The workspaces:
       `jtag/openocd-pico.cfg`: halt, `mango_pi_quiesce`, `load_image`,
       resume at the entry; the verdict and the console log are read back
       over xfel after the test's reset into FEL, as before;
-    - no microSD card with JTAG (the probe is on its pins). No test of this
-      platform uses the card; `wifi-net`'s SD thread only looks for one.
+    - no microSD card with JTAG (the probe is on its pins): the 4 SD card
+      tests report SKIP there (`jtag-run.cmake`, `-DNEEDS_CARD=1` from
+      `artefacts.cmake`); run them with xfel and the card in.
   - Two configurations, chosen when the tests run:
     - JTAG (the default): `./run.sh --hwd-only`; the pico-d1-probe on the
       microSD pins, no card;
@@ -239,9 +245,8 @@ The workspaces:
       the board in FEL from the card's own image (the suite's
       `tests/README.md`, "Keeping the microSD card inserted"); each test
       resets back into FEL itself. No xfel reset (`UOS_MQPRO_RESET` unset).
-      `wifi-net`'s SD thread then reports the card. The suite has no
-      MangoPi storage tests (`sd_test` and the like): its SD driver
-      (`wifi/src/sd/`) is not a `/dev/sd` block device.
+      `wifi-net`'s SD thread then reports the card, and the 4 SD card
+      tests run.
     - `-D UOS_MQPRO_LOADER=xfel` at configure time makes xfel the default.
   - `scripts/local-tests.txt` keeps `jtag/`, `cmake/jtag-run.cmake` and
     `cmake/artefacts.cmake` across re-scaffolds.
@@ -257,6 +262,11 @@ The workspaces:
     `192.168.1.1`, the default): `wifi-net` passed (14.4 s) and
     `wifi-ram-disk` passed (12.3 s, its host script started by the test):
     18/18.
+  - After the re-scaffold with the SD card tests (2026-12-11): over JTAG,
+    22 cases, the 18 passed and the 4 SD card tests skipped. Over xfel the
+    18 passed; the 4 SD card tests failed only because no card was in the
+    slot at the time ("SD init FAILED"). From the suite itself, with the
+    card in, all 4 passed (20/20 there, the Wi-Fi tests not run).
 
 The hand-made tests are **local tests**. `scripts/local-tests.txt` lists
 them, and `micro-os-plus-iii/tests/platforms/<p>/tests/tests.local.cmake`

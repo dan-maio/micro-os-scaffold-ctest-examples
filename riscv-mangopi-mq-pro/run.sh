@@ -103,10 +103,10 @@ case "$CONFIG" in
     PLATFORM='riscv-mangopi-mq-pro'
     BUILD_TYPE='Debug'
     TOOLCHAIN='riscv-none-elf-gcc.cmake'
-    PACKAGES=('micro-os-plus-iii-riscv:riscv/micro-os-plus-iii-riscv')
+    PACKAGES=('micro-os-plus-iii-riscv:riscv/micro-os-plus-iii-riscv' 'micro-os-plus-iii-devices-storage:common/micro-os-plus-iii-devices-storage')
     TOOL_DIRS=('/home/dan/.local/xPacks/@xpack-dev-tools/riscv-none-elf-gcc/15.2.0-1.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/qemu-riscv/9.2.4-1.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/openocd/0.12.0-7.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/cmake/3.26.5-1.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/ninja-build/1.11.1-3.1/.content/bin')
     BUILD_XPACKS=()
-    SELECTED_APPS=('clock-catchup' 'clock-test' 'exc-test' 'mmu-test' 'mos-test1' 'mutex-ceiling-test' 'sc-test-ko' 'semihosting-test' 'smp-mat-test' 'smp-test1' 'smp_test0' 'wifi-net' 'wifi-ram-disk' 'blinky' 'fp-switch' 'mutex-stress' 'instrumentation' 'rtos-apis' 'cmsis-os-validator')
+    SELECTED_APPS=('clock-catchup' 'clock-test' 'exc-test' 'mmu-test' 'mos-test1' 'mutex-ceiling-test' 'sc-test-ko' 'semihosting-test' 'smp-mat-test' 'smp-test1' 'smp_test0' 'wifi-net' 'wifi-ram-disk' 'sd_test' 'smp-mat-sdcard-test' 'smp-num-test' 'smp-pipeline-test' 'blinky' 'fp-switch' 'mutex-stress' 'instrumentation' 'rtos-apis' 'cmsis-os-validator')
     ;;
   *)
     echo "Unknown configuration: $CONFIG" >&2
@@ -230,12 +230,16 @@ selection_names() {
     'riscv-mangopi-mq-pro-cmake-gcc-debug:27.11') printf '%s\n' 'smp_test0' ;;
     'riscv-mangopi-mq-pro-cmake-gcc-debug:27.12') printf '%s\n' 'wifi-net' ;;
     'riscv-mangopi-mq-pro-cmake-gcc-debug:27.13') printf '%s\n' 'wifi-ram-disk' ;;
-    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.14') printf '%s\n' 'blinky' ;;
-    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.15') printf '%s\n' 'fp-switch' ;;
-    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.16') printf '%s\n' 'mutex-stress' ;;
-    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.17') printf '%s\n' 'instrumentation' ;;
-    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.18') printf '%s\n' 'rtos-apis' ;;
-    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.19') printf '%s\n' 'cmsis-os-validator' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.14') printf '%s\n' 'sd_test' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.15') printf '%s\n' 'smp-mat-sdcard-test' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.16') printf '%s\n' 'smp-num-test' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.17') printf '%s\n' 'smp-pipeline-test' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.18') printf '%s\n' 'blinky' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.19') printf '%s\n' 'fp-switch' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.20') printf '%s\n' 'mutex-stress' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.21') printf '%s\n' 'instrumentation' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.22') printf '%s\n' 'rtos-apis' ;;
+    'riscv-mangopi-mq-pro-cmake-gcc-debug:27.23') printf '%s\n' 'cmsis-os-validator' ;;
     *) ;;
   esac
 }

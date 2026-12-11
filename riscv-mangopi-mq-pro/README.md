@@ -24,12 +24,16 @@ never runs `xpm link`.
 | `riscv-mangopi-mq-pro` | `smp_test0` | board | `27.11` |
 | `riscv-mangopi-mq-pro` | `wifi-net` | board | `27.12` |
 | `riscv-mangopi-mq-pro` | `wifi-ram-disk` | board | `27.13` |
-| `riscv-mangopi-mq-pro` | `blinky` | suite | `27.14` |
-| `riscv-mangopi-mq-pro` | `fp-switch` | suite | `27.15` |
-| `riscv-mangopi-mq-pro` | `mutex-stress` | suite | `27.16` |
-| `riscv-mangopi-mq-pro` | `instrumentation` | suite | `27.17` |
-| `riscv-mangopi-mq-pro` | `rtos-apis` | suite | `27.18` |
-| `riscv-mangopi-mq-pro` | `cmsis-os-validator` | suite | `27.19` |
+| `riscv-mangopi-mq-pro` | `sd_test` | portable | `27.14` |
+| `riscv-mangopi-mq-pro` | `smp-mat-sdcard-test` | portable | `27.15` |
+| `riscv-mangopi-mq-pro` | `smp-num-test` | portable | `27.16` |
+| `riscv-mangopi-mq-pro` | `smp-pipeline-test` | portable | `27.17` |
+| `riscv-mangopi-mq-pro` | `blinky` | suite | `27.18` |
+| `riscv-mangopi-mq-pro` | `fp-switch` | suite | `27.19` |
+| `riscv-mangopi-mq-pro` | `mutex-stress` | suite | `27.20` |
+| `riscv-mangopi-mq-pro` | `instrumentation` | suite | `27.21` |
+| `riscv-mangopi-mq-pro` | `rtos-apis` | suite | `27.22` |
+| `riscv-mangopi-mq-pro` | `cmsis-os-validator` | suite | `27.23` |
 
 Kinds: **board** (`tests/platforms/<platform>/tests/<test>/`), **portable** and
 **suite** (shared, `tests/sources/<test>/`).
@@ -37,12 +41,13 @@ Kinds: **board** (`tests/platforms/<platform>/tests/<test>/`), **portable** and
 ## Layout
 
 ```text
-micro-os-plus-iii/                       kernel 7.2.0-pre.1, complete; tests/ pruned to the selection
-  tests/platforms/riscv-mangopi-mq-pro/  the platform: board code, linker script, openocd.cfg, tests/
-riscv/micro-os-plus-iii-riscv/           port 0.1.0
-run.sh                                   the one entry point
-scripts/env.sh                           tool and library paths (generated)
-scaffold.json                            the manifest
+micro-os-plus-iii/                         kernel 7.2.0-pre.1, complete; tests/ pruned to the selection
+  tests/platforms/riscv-mangopi-mq-pro/    the platform: board code, linker script, openocd.cfg, tests/
+common/micro-os-plus-iii-devices-storage/  device package 0.1.0-pre.1
+riscv/micro-os-plus-iii-riscv/             port 0.1.0
+run.sh                                     the one entry point
+scripts/env.sh                             tool and library paths (generated)
+scaffold.json                              the manifest
 ```
 
 ## Build and run
@@ -102,11 +107,12 @@ keep it in the source repository.
 
 ## Source
 
-The source repository is at `d409c16`; the folders it holds:
+The source repository is at `82215b5`; the folders it holds:
 
 | Repository | Folder | Version | Commit |
 | --- | --- | --- | --- |
-| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `0d4b24ef` |
+| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `5a89ddaa` |
+| micro-os-plus-iii-devices-storage | `common/micro-os-plus-iii-devices-storage` | 0.1.0-pre.1 | `6bbe18c` |
 | micro-os-plus-iii-riscv | `riscv/micro-os-plus-iii-riscv` | 0.1.0 | `e3bb155` |
 
 Build verification when scaffolded:

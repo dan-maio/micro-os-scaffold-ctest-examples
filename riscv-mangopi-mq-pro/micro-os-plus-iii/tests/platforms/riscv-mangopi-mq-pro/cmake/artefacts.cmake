@@ -32,6 +32,16 @@ set (UOS_TESTS_SUITES blinky fp-switch mutex-stress instrumentation rtos-apis
                       cmsis-os-validator
 )
 set (UOS_TESTS_STARTUP_DEFINES UOS_TEST_END_HW_RESULT)
+# The portable tests that use the microSD card (tests/sources/), os_main() only,
+# on the same start-up and end as the suites: the card is /dev/sd (the board's
+# UOS_BOARD_SD_POSIX), its first FAT partition mounted at /sd/ before os_main()
+# (board-tests/portable-test-storage.cpp), the files kept in /sd/tests/. They
+# need the card in the slot, so the xfel runs only (no JTAG probe on its pins).
+set (UOS_TESTS_SOURCES sd_test smp-mat-sdcard-test smp-num-test
+                       smp-pipeline-test
+)
+set (UOS_TESTS_PORTABLE ${UOS_TESTS_SOURCES})
+set (UOS_TESTS_STORAGE ${UOS_TESTS_SOURCES})
 # The board-only tests: this platform's tests/ (tests.cmake and one folder per
 # test).
 set (UOS_TESTS_BOARD_DIR "${UOS_PLATFORM_DIR}/tests")
@@ -102,6 +112,12 @@ foreach (_app IN LISTS UOS_TESTS_APPS)
     "${UOS_PLATFORM_DIR}/cmake/xfel-run.cmake"
   )
   if (UOS_MQPRO_LOADER STREQUAL "jtag")
+    # The SD card tests need the card, which the JTAG probe's wires replace:
+    # over JTAG they report SKIP (jtag-run.cmake); over xfel they run.
+    set (_needs_card 0)
+    if ("${_app}" IN_LIST UOS_TESTS_STORAGE)
+      set (_needs_card 1)
+    endif ()
     set (
       _run
       "${CMAKE_COMMAND}"
@@ -109,6 +125,7 @@ foreach (_app IN LISTS UOS_TESTS_APPS)
       "-DOPENOCD=${UOS_MQPRO_OPENOCD}"
       "-DOCD_CFG=${UOS_PLATFORM_DIR}/jtag/openocd-pico.cfg"
       "-DLOADER=${UOS_MQPRO_LOADER}"
+      "-DNEEDS_CARD=${_needs_card}"
       "-DOBJCOPY=${_objcopy}"
       "-DREADELF=${_readelf}"
       "-DELF=$<TARGET_FILE:${_app}-hwd>"
