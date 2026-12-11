@@ -265,8 +265,12 @@ The workspaces:
   - After the re-scaffold with the SD card tests (2026-12-11): over JTAG,
     22 cases, the 18 passed and the 4 SD card tests skipped. Over xfel the
     18 passed; the 4 SD card tests failed only because no card was in the
-    slot at the time ("SD init FAILED"). From the suite itself, with the
-    card in, all 4 passed (20/20 there, the Wi-Fi tests not run).
+    slot at the time ("SD init FAILED"). Then, card in, probe out, over xfel
+    (`UOS_MQPRO_LOADER=xfel ./run.sh --no-build -R
+    'sd_test|sdcard|num-test|pipeline'`): 4/4 passed (`sd_test` 2.8 s,
+    `smp-mat-sdcard-test` 2.9 s, `smp-num-test` 19.1 s, `smp-pipeline-test`
+    32.2 s). All 22 hardware cases pass: 18 over JTAG, the 4 SD card tests
+    over xfel with the card.
 
 The hand-made tests are **local tests**. `scripts/local-tests.txt` lists
 them, and `micro-os-plus-iii/tests/platforms/<p>/tests/tests.local.cmake`
