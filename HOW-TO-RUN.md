@@ -245,8 +245,12 @@ The workspaces:
     - `-D UOS_MQPRO_LOADER=xfel` at configure time makes xfel the default.
   - `scripts/local-tests.txt` keeps `jtag/`, `cmake/jtag-run.cmake` and
     `cmake/artefacts.cmake` across re-scaffolds.
-  - Checked 2026-12-11: `mos-test1` with `UOS_MQPRO_LOADER=xfel` passed,
-    loaded over xfel.
+  - On the board over xfel with the microSD card in (2026-12-11,
+    `UOS_MQPRO_LOADER=xfel ./run.sh --no-build --hwd-only`, no probe):
+    18/18 passed, the Wi-Fi tests included (`wifi-net` 14.5 s,
+    `wifi-ram-disk` 12.4 s). `wifi-net`'s SD thread reported the card:
+    "[SD] card present: 124735488 blocks (60906 MiB), 24000000 Hz, block
+    addressing".
   - On the board (2026-12-11, over JTAG): 16/16 passed in about 2 minutes
     (1.8 s to 37 s each; images loaded at about 400 KiB/s). Then, with
     the Wi-Fi credentials set in the build folder's CMake cache (gateway
