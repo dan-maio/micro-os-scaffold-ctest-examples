@@ -4,7 +4,7 @@ This repository is on GitHub, `dan-maio/micro-os-scaffold-ctest-examples`,
 with a local bare backup; `WORKING-WITH-REMOTE.md` describes cloning,
 pulling and pushing.
 
-This folder holds nine workspaces, scaffolded from the restructured source
+This folder holds ten workspaces. The first nine were scaffolded from the restructured source
 (kernel and harness in `micro-os-plus-iii/`, ports by architecture) on
 2026-11-24, from the local workspace
 `/home/dan/Desktop/micro-os-plu-iii-smp-pr-github` (branch
@@ -20,8 +20,9 @@ suite, `micro-os-plus-iii-suite` (branch `smp`, commit `d409c16`, kernel
 `0d4b24ef`), from its local checkout
 `/home/dan/Work_SMP/micro-os-plus-iii-suite`: every build passed, and every
 QEMU case passed (the boards were not run that day). Their `scaffold.json`
-now records that folder. The workspaces keep the layout below, whichever
-source they come from:
+now records that folder. On 2026-12-11 a tenth, `riscv-mangopi-mq-pro`
+(the first RISC-V one), was scaffolded from the same suite commit. The
+workspaces keep the layout below, whichever source they come from:
 
 ```text
 <workspace>/
@@ -192,6 +193,28 @@ The workspaces:
     ("error writing USB data", "CMSIS-DAP command CMD_DAP_JTAG_SEQ
     failed"); the next reset fixtures then fail too. Three attempts failed
     this way on 2026-12-10, and a probe reset (`usbreset`) did not help.
+
+- `riscv-mangopi-mq-pro/`: MangoPi MQ-Pro (Allwinner D1, one T-Head C906,
+  RV64GC), hardware only; added 2026-12-11.
+  - The whole platform: 18 hardware cases (its 12 board tests and
+    upstream's 6 suites; `semihosting-test` is QEMU-only and this platform
+    has no QEMU cases). No µTest++: its board support needs a debugger for
+    the command line and the report, and this board has none.
+  - No JTAG. Each case loads its image with `xfel` (the Allwinner FEL USB
+    loader, `/usr/bin/xfel`), and the result is the board's `RESULT` line
+    on UART0, then a reset into FEL (`cmake/xfel-run.cmake`). The board
+    must be in FEL mode before a run: microSD card out, USB-C OTG cable
+    unplugged and plugged back in (`xfel version` then answers). Every
+    test leaves it in FEL for the next.
+  - `wifi-net` and `wifi-ram-disk` need the Wi-Fi network: set
+    `WIFI_TEST_SSID` and `WIFI_TEST_PASS` (and `WIFI_TEST_GATEWAY`,
+    `WIFI_TEST_PEER`) in the build folder's CMake cache, never in a
+    committed file. `wifi-ram-disk` starts its host script itself.
+  - Its `tests.cmake` compiles two folders of the VisionFive 2 Lite
+    platform (`tests/vf2-wifi-ram-disk/`, `tests/emmc-fs-test/`); the
+    workspace keeps just those, under
+    `micro-os-plus-iii/tests/platforms/riscv-visionfive2-lite/`.
+  - Built on 2026-12-11; not yet run on the board.
 
 The hand-made tests are **local tests**. `scripts/local-tests.txt` lists
 them, and `micro-os-plus-iii/tests/platforms/<p>/tests/tests.local.cmake`

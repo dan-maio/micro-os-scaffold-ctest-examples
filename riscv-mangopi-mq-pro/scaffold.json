@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "layout": "v2",
+  "generatedAt": "2026-12-11T05:03:09.406Z",
+  "generator": {
+    "name": "micro-os-scaffold",
+    "version": "1.0.0",
+    "cli": "/home/dan/Work/micro-os-scaffold/bin/scaffold.js"
+  },
+  "sourceRoot": "/home/dan/Work_SMP/micro-os-plus-iii-suite",
+  "sourceCommit": "d409c16",
+  "destination": "/home/dan/Work/micro-os-scaffold-ctest-examples/riscv-mangopi-mq-pro",
+  "kernel": {
+    "dir": "micro-os-plus-iii",
+    "version": "7.2.0-pre.1",
+    "commit": "0d4b24ef"
+  },
+  "packages": [
+    {
+      "id": "micro-os-plus-iii-riscv",
+      "dir": "riscv/micro-os-plus-iii-riscv",
+      "version": "0.1.0",
+      "commit": "e3bb155"
+    }
+  ],
+  "selection": [
+    {
+      "platform": "riscv-mangopi-mq-pro",
+      "apps": [
+        "clock-catchup",
+        "clock-test",
+        "exc-test",
+        "mmu-test",
+        "mos-test1",
+        "mutex-ceiling-test",
+        "sc-test-ko",
+        "semihosting-test",
+        "smp-mat-test",
+        "smp-test1",
+        "smp_test0",
+        "wifi-net",
+        "wifi-ram-disk",
+        "blinky",
+        "fp-switch",
+        "mutex-stress",
+        "instrumentation",
+        "rtos-apis",
+        "cmsis-os-validator"
+      ],
+      "all": true,
+      "tests": [
+        {
+          "app": "clock-catchup",
+          "kind": "board",
+          "selectionId": "27.1"
+        },
+        {
+          "app": "clock-test",
+          "kind": "board",
+          "selectionId": "27.2"
+        },
+        {
+          "app": "exc-test",
+          "kind": "board",
+          "selectionId": "27.3"
+        },
+        {
+          "app": "mmu-test",
+          "kind": "board",
+          "selectionId": "27.4"
+        },
+        {
+          "app": "mos-test1",
+          "kind": "board",
+          "selectionId": "27.5"
+        },
+        {
+          "app": "mutex-ceiling-test",
+          "kind": "board",
+          "selectionId": "27.6"
+        },
+        {
+          "app": "sc-test-ko",
+          "kind": "board",
+          "selectionId": "27.7"
+        },
+        {
+          "app": "semihosting-test",
+          "kind": "board",
+          "selectionId": "27.8"
+        },
+        {
+          "app": "smp-mat-test",
+          "kind": "board",
+          "selectionId": "27.9"
+        },
+        {
+          "app": "smp-test1",
+          "kind": "board",
+          "selectionId": "27.10"
+        },
+        {
+          "app": "smp_test0",
+          "kind": "board",
+          "selectionId": "27.11"
+        },
+        {
+          "app": "wifi-net",
+          "kind": "board",
+          "selectionId": "27.12"
+        },
+        {
+          "app": "wifi-ram-disk",
+          "kind": "board",
+          "selectionId": "27.13"
+        },
+        {
+          "app": "blinky",
+          "kind": "suite",
+          "selectionId": "27.14"
+        },
+        {
+          "app": "fp-switch",
+          "kind": "suite",
+          "selectionId": "27.15"
+        },
+        {
+          "app": "mutex-stress",
+          "kind": "suite",
+          "selectionId": "27.16"
+        },
+        {
+          "app": "instrumentation",
+          "kind": "suite",
+          "selectionId": "27.17"
+        },
+        {
+          "app": "rtos-apis",
+          "kind": "suite",
+          "selectionId": "27.18"
+        },
+        {
+          "app": "cmsis-os-validator",
+          "kind": "suite",
+          "selectionId": "27.19"
+        }
+      ]
+    }
+  ],
+  "configurations": [
+    {
+      "name": "riscv-mangopi-mq-pro-cmake-gcc-debug",
+      "platform": "riscv-mangopi-mq-pro",
+      "buildType": "Debug",
+      "toolchainFileName": "riscv-none-elf-gcc.cmake"
+    }
+  ],
+  "pruned": [],
+  "regenerateOptions": [],
+  "build": {
+    "results": [
+      {
+        "name": "riscv-mangopi-mq-pro-cmake-gcc-debug",
+        "status": "pass",
+        "log": "build-logs/riscv-mangopi-mq-pro-cmake-gcc-debug.build.log"
+      }
+    ]
+  }
+}

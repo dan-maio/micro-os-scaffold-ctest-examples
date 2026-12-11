@@ -10,7 +10,7 @@ commands are written out.*
 
 | Repository | GitHub | Local bare backup |
 |---|---|---|
-| `micro-os-scaffold-ctest-examples` (this one): nine test workspaces | `dan-maio/micro-os-scaffold-ctest-examples` | `/home/dan/Downloads/GIT/micro-os-scaffold-ctest-examples.git` |
+| `micro-os-scaffold-ctest-examples` (this one): ten test workspaces | `dan-maio/micro-os-scaffold-ctest-examples` | `/home/dan/Downloads/GIT/micro-os-scaffold-ctest-examples.git` |
 | `micro-os-scaffold`: the scaffolder that made them | `dan-maio/micro-os-scaffold` | `/home/dan/Downloads/GIT/micro-os-scaffold.git` |
 | `micro-os-plus-iii-suite`: the µOS++ III SMP source, branch `smp` (every project a git submodule), checked out in `/home/dan/Work_SMP/micro-os-plus-iii-suite` | `dan-maio/micro-os-plus-iii-suite` | none |
 | `micro-os-plus-iii-smp2`: the earlier source (one repository; the four ports are git submodules) | `dan-maio/micro-os-plus-iii-smp2` | none (see its `WORKING-WITH-REMOTE.md`) |
