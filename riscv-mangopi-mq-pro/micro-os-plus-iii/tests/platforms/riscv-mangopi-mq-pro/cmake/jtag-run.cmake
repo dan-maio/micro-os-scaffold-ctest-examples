@@ -7,8 +7,11 @@
 # cmake/xfel-run.cmake is the same run, loaded over xfel.
 #
 #   cmake -DXFEL=<xfel> -DOPENOCD=<openocd-d1> -DOCD_CFG=<jtag/openocd-pico.cfg>
-#         -DREADELF=<readelf> -DELF=<image> -DWORK=<folder> -DSECS=<seconds>
-#         -P jtag-run.cmake
+#         -DLOADER=<jtag|xfel> -DOBJCOPY=<objcopy> -DREADELF=<readelf>
+#         -DELF=<image> -DWORK=<folder> -DSECS=<seconds> -P jtag-run.cmake
+#
+# UOS_MQPRO_LOADER=xfel in the environment (or -DLOADER=xfel) runs the suite's
+# xfel-run.cmake instead: no JTAG, the microSD card may stay in.
 #
 # The board starts in FEL mode, as for xfel-run.cmake (USB-C OTG cable
 # unplugged, microSD card out, plugged back in; every test leaves it in FEL).
@@ -25,6 +28,20 @@
 # -----------------------------------------------------------------------------
 
 cmake_minimum_required (VERSION 3.20)
+
+# The loader, chosen when the test runs: UOS_MQPRO_LOADER in the environment,
+# else the build's (-DLOADER). xfel: the suite's xfel-run.cmake, unchanged (the
+# microSD card may stay in).
+set (_loader "${LOADER}")
+if (NOT "$ENV{UOS_MQPRO_LOADER}" STREQUAL "")
+  set (_loader "$ENV{UOS_MQPRO_LOADER}")
+endif ()
+if (_loader STREQUAL "xfel")
+  include ("${CMAKE_CURRENT_LIST_DIR}/xfel-run.cmake")
+  return ()
+elseif (NOT _loader STREQUAL "jtag" AND NOT _loader STREQUAL "")
+  message (FATAL_ERROR "UOS_MQPRO_LOADER=${_loader}: jtag or xfel.")
+endif ()
 
 foreach (_v XFEL OPENOCD OCD_CFG READELF ELF WORK SECS)
   if (NOT DEFINED ${_v})

@@ -200,12 +200,13 @@ The workspaces:
     upstream's 6 suites; `semihosting-test` is QEMU-only and this platform
     has no QEMU cases). No µTest++: its board support needs a debugger for
     the command line and the report, and this board has none.
-  - No JTAG. Each case loads its image with `xfel` (the Allwinner FEL USB
-    loader, `/usr/bin/xfel`), and the result is the board's `RESULT` line
-    on UART0, then a reset into FEL (`cmake/xfel-run.cmake`). The board
-    must be in FEL mode before a run: microSD card out, USB-C OTG cable
-    unplugged and plugged back in (`xfel version` then answers). Every
-    test leaves it in FEL for the next.
+  - The suite's runner, `cmake/xfel-run.cmake`, uses no debugger: it loads
+    each image with `xfel` (the Allwinner FEL USB loader, `/usr/bin/xfel`);
+    the test writes its verdict to the RTC and resets into FEL, and xfel
+    reads it back. The board must be in FEL mode before a run: microSD
+    card out, USB-C OTG cable unplugged and plugged back in (`xfel version`
+    then answers), or with a card, as below. Every test leaves it in FEL
+    for the next. This workspace loads over JTAG by default (below).
   - `wifi-net` and `wifi-ram-disk` need the Wi-Fi network: set
     `WIFI_TEST_SSID` and `WIFI_TEST_PASS` (and `WIFI_TEST_GATEWAY`,
     `WIFI_TEST_PEER`) in the build folder's CMake cache, never in a
@@ -228,10 +229,24 @@ The workspaces:
       resume at the entry; the verdict and the console log are read back
       over xfel after the test's reset into FEL, as before;
     - no microSD card with JTAG (the probe is on its pins). No test of this
-      platform uses the card; `wifi-net`'s SD thread only looks for one;
-    - `-D UOS_MQPRO_LOADER=xfel` gives back the suite's xfel runs;
-    - `scripts/local-tests.txt` keeps `jtag/`, `cmake/jtag-run.cmake` and
-      `cmake/artefacts.cmake` across re-scaffolds.
+      platform uses the card; `wifi-net`'s SD thread only looks for one.
+  - Two configurations, chosen when the tests run:
+    - JTAG (the default): `./run.sh --hwd-only`; the pico-d1-probe on the
+      microSD pins, no card;
+    - xfel with the microSD card: `UOS_MQPRO_LOADER=xfel ./run.sh
+      --hwd-only` runs the suite's `cmake/xfel-run.cmake` unchanged (no
+      probe). With a card the boot ROM boots it after a plain reset, so put
+      the board in FEL from the card's own image (the suite's
+      `tests/README.md`, "Keeping the microSD card inserted"); each test
+      resets back into FEL itself. No xfel reset (`UOS_MQPRO_RESET` unset).
+      `wifi-net`'s SD thread then reports the card. The suite has no
+      MangoPi storage tests (`sd_test` and the like): its SD driver
+      (`wifi/src/sd/`) is not a `/dev/sd` block device.
+    - `-D UOS_MQPRO_LOADER=xfel` at configure time makes xfel the default.
+  - `scripts/local-tests.txt` keeps `jtag/`, `cmake/jtag-run.cmake` and
+    `cmake/artefacts.cmake` across re-scaffolds.
+  - Checked 2026-12-11: `mos-test1` with `UOS_MQPRO_LOADER=xfel` passed,
+    loaded over xfel.
   - On the board (2026-12-11, over JTAG): 16/16 passed in about 2 minutes
     (1.8 s to 37 s each; images loaded at about 400 KiB/s). Then, with
     the Wi-Fi credentials set in the build folder's CMake cache (gateway

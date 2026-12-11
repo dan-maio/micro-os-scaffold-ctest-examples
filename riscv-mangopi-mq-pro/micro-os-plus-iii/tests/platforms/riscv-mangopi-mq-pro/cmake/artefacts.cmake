@@ -69,10 +69,15 @@ find_package (
 )
 
 # LOCAL (this workspace, kept by scripts/local-tests.txt): how an image goes
-# in. jtag (the default here): OpenOCD with T-Head HAD and the RP2040
-# pico-d1-probe, cmake/jtag-run.cmake and jtag/openocd-pico.cfg, as the
-# Eclipse project mango-pi-test-h523-mmu's Debug launch; xfel: the suite's
-# cmake/xfel-run.cmake. Both read the verdict from the RTC over xfel.
+# in, chosen when the test runs (UOS_MQPRO_LOADER in the environment), else
+# by this cache variable:
+#   jtag (the default): OpenOCD with T-Head HAD and the RP2040 pico-d1-probe
+#        on the microSD pins (cmake/jtag-run.cmake, jtag/openocd-pico.cfg), as
+#        the Eclipse project mango-pi-test-h523-mmu's Debug launch; no card;
+#   xfel: the suite's cmake/xfel-run.cmake, the card may stay in (the board
+#        put in FEL from the card's image; the tests reset back into FEL).
+# Both read the verdict from the RTC over xfel. With the cache set to xfel,
+# the suite's own registration below runs xfel-run.cmake directly.
 set (UOS_MQPRO_LOADER "jtag" CACHE STRING "MangoPi MQ-Pro hwd loader: jtag or xfel")
 set (UOS_MQPRO_OPENOCD
      "$ENV{HOME}/Downloads/openocd-riscv-d1-raw/openocd-install/bin/openocd-d1"
@@ -103,6 +108,8 @@ foreach (_app IN LISTS UOS_TESTS_APPS)
       "-DXFEL=${UOS_XFEL}"
       "-DOPENOCD=${UOS_MQPRO_OPENOCD}"
       "-DOCD_CFG=${UOS_PLATFORM_DIR}/jtag/openocd-pico.cfg"
+      "-DLOADER=${UOS_MQPRO_LOADER}"
+      "-DOBJCOPY=${_objcopy}"
       "-DREADELF=${_readelf}"
       "-DELF=$<TARGET_FILE:${_app}-hwd>"
       "-DWORK=${CMAKE_BINARY_DIR}/platform-bin/${_name}"
