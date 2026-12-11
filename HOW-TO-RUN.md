@@ -233,8 +233,11 @@ The workspaces:
     - `scripts/local-tests.txt` keeps `jtag/`, `cmake/jtag-run.cmake` and
       `cmake/artefacts.cmake` across re-scaffolds.
   - On the board (2026-12-11, over JTAG): 16/16 passed in about 2 minutes
-    (1.8 s to 37 s each; images loaded at about 400 KiB/s). `wifi-net` and
-    `wifi-ram-disk` not run (no Wi-Fi credentials in the cache).
+    (1.8 s to 37 s each; images loaded at about 400 KiB/s). Then, with
+    the Wi-Fi credentials set in the build folder's CMake cache (gateway
+    `192.168.1.1`, the default): `wifi-net` passed (14.4 s) and
+    `wifi-ram-disk` passed (12.3 s, its host script started by the test):
+    18/18.
 
 The hand-made tests are **local tests**. `scripts/local-tests.txt` lists
 them, and `micro-os-plus-iii/tests/platforms/<p>/tests/tests.local.cmake`
