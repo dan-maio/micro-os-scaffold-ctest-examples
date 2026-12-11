@@ -214,7 +214,27 @@ The workspaces:
     platform (`tests/vf2-wifi-ram-disk/`, `tests/emmc-fs-test/`); the
     workspace keeps just those, under
     `micro-os-plus-iii/tests/platforms/riscv-visionfive2-lite/`.
-  - Built on 2026-12-11; not yet run on the board.
+  - Loaded over JTAG in this workspace (2026-12-11), as the Eclipse
+    project `mango-pi-test-h523-mmu`'s launch "Debug (Pico RP2040
+    CMSIS-DAP, openocd-riscv-d1-raw)" does:
+    - OpenOCD with T-Head HAD (`openocd-riscv-d1-raw`, its `openocd-d1`
+      wrapper in `~/Downloads/openocd-riscv-d1-raw/openocd-install/bin/`,
+      the cache's `UOS_MQPRO_OPENOCD`) and the RP2040 pico-d1-probe
+      (CMSIS-DAP v2, USB `1209:0001`, 31.25 MHz), wired to the microSD
+      pins;
+    - per test, `cmake/jtag-run.cmake`: `xfel ddr d1` and `xfel jtag`
+      (JTAG on the microSD pins), then OpenOCD with
+      `jtag/openocd-pico.cfg`: halt, `mango_pi_quiesce`, `load_image`,
+      resume at the entry; the verdict and the console log are read back
+      over xfel after the test's reset into FEL, as before;
+    - no microSD card with JTAG (the probe is on its pins). No test of this
+      platform uses the card; `wifi-net`'s SD thread only looks for one;
+    - `-D UOS_MQPRO_LOADER=xfel` gives back the suite's xfel runs;
+    - `scripts/local-tests.txt` keeps `jtag/`, `cmake/jtag-run.cmake` and
+      `cmake/artefacts.cmake` across re-scaffolds.
+  - On the board (2026-12-11, over JTAG): 16/16 passed in about 2 minutes
+    (1.8 s to 37 s each; images loaded at about 400 KiB/s). `wifi-net` and
+    `wifi-ram-disk` not run (no Wi-Fi credentials in the cache).
 
 The hand-made tests are **local tests**. `scripts/local-tests.txt` lists
 them, and `micro-os-plus-iii/tests/platforms/<p>/tests/tests.local.cmake`

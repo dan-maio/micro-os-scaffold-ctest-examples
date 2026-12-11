@@ -68,6 +68,16 @@ find_package (
   REQUIRED
 )
 
+# LOCAL (this workspace, kept by scripts/local-tests.txt): how an image goes
+# in. jtag (the default here): OpenOCD with T-Head HAD and the RP2040
+# pico-d1-probe, cmake/jtag-run.cmake and jtag/openocd-pico.cfg, as the
+# Eclipse project mango-pi-test-h523-mmu's Debug launch; xfel: the suite's
+# cmake/xfel-run.cmake. Both read the verdict from the RTC over xfel.
+set (UOS_MQPRO_LOADER "jtag" CACHE STRING "MangoPi MQ-Pro hwd loader: jtag or xfel")
+set (UOS_MQPRO_OPENOCD
+     "$ENV{HOME}/Downloads/openocd-riscv-d1-raw/openocd-install/bin/openocd-d1"
+     CACHE FILEPATH "OpenOCD with T-Head HAD (openocd-riscv-d1-raw)")
+
 foreach (_app IN LISTS UOS_TESTS_APPS)
   # semihosting-test is QEMU-only (BOARD_TEST_QEMU_ONLY): no hardware image.
   if (NOT TARGET "${_app}-hwd")
@@ -86,6 +96,21 @@ foreach (_app IN LISTS UOS_TESTS_APPS)
     -P
     "${UOS_PLATFORM_DIR}/cmake/xfel-run.cmake"
   )
+  if (UOS_MQPRO_LOADER STREQUAL "jtag")
+    set (
+      _run
+      "${CMAKE_COMMAND}"
+      "-DXFEL=${UOS_XFEL}"
+      "-DOPENOCD=${UOS_MQPRO_OPENOCD}"
+      "-DOCD_CFG=${UOS_PLATFORM_DIR}/jtag/openocd-pico.cfg"
+      "-DREADELF=${_readelf}"
+      "-DELF=$<TARGET_FILE:${_app}-hwd>"
+      "-DWORK=${CMAKE_BINARY_DIR}/platform-bin/${_name}"
+      "-DSECS=${_secs}"
+      -P
+      "${UOS_PLATFORM_DIR}/cmake/jtag-run.cmake"
+    )
+  endif ()
   if (_app STREQUAL "wifi-ram-disk")
     set (_host_dir "${CMAKE_BINARY_DIR}/platform-bin/${_app}-host")
     file (MAKE_DIRECTORY "${_host_dir}")
@@ -116,5 +141,5 @@ endforeach ()
 
 # -----------------------------------------------------------------------------
 message (
-  STATUS "RISC-V mangopi-mq-pro: hwd tests registered (${PLATFORM_NAME})"
+  STATUS "RISC-V mangopi-mq-pro: hwd tests registered (${PLATFORM_NAME}, loader ${UOS_MQPRO_LOADER})"
 )

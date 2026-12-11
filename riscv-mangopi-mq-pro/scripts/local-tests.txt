@@ -1,0 +1,12 @@
+# Tests and files added by hand to this workspace. micro-os-scaffold never
+# writes this file: a re-scaffold keeps what it lists. See README.md.
+#
+#   <test-folder>       micro-os-plus-iii/tests/platforms/<platform>/tests/<name>/
+#   keep <path>         a file or folder (relative to the workspace) kept as it is
+
+# The hwd tests loaded over JTAG (OpenOCD with T-Head HAD, the RP2040
+# pico-d1-probe), as the Eclipse project mango-pi-test-h523-mmu's Debug launch;
+# UOS_MQPRO_LOADER=xfel gives back the suite's xfel runs. HOW-TO-RUN.md.
+keep micro-os-plus-iii/tests/platforms/riscv-mangopi-mq-pro/jtag
+keep micro-os-plus-iii/tests/platforms/riscv-mangopi-mq-pro/cmake/jtag-run.cmake
+keep micro-os-plus-iii/tests/platforms/riscv-mangopi-mq-pro/cmake/artefacts.cmake
