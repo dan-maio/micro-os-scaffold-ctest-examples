@@ -263,6 +263,12 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     no command line and failed its 4 argv checks. Its `tests.local.cmake`
     now opts it in with
     `set_property (GLOBAL APPEND PROPERTY UOS_MTP_APPS spi-stdcpp-test)`.
+  - Again on 2026-12-11, from the SMP suite (`d409c16`, kernel
+    `0d4b24ef`), at the first run, with the same counts:
+    - this folder: 3/3 (`mos-test1`, `mtp-args` 7/7, `mtp-example` 24/24);
+    - `weactf411-spi-stdcpp`: 5/5 (`spi-pipeline`, `mtp-args` 7/7,
+      `mtp-example` 24/24, `mtp-stdcpp` 72/72, `spi-stdcpp-test` 104/104).
+    - Every workspace has now run on its board from the suite.
 
 - **Zero 2 W AArch32** (`rpi-zero-2w-aarch32`, `PROBE=cmsis-dap ./run.sh
   --hwd-only`, JTAG at 10000 kHz): 5/5 passed.
