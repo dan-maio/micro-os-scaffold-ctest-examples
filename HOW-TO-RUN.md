@@ -298,6 +298,20 @@ The workspaces:
     `smp-mat-sdcard-test` 2.9 s, `smp-num-test` 19.1 s, `smp-pipeline-test`
     32.2 s). All 22 hardware cases pass: 18 over JTAG, the 4 SD card tests
     over xfel with the card.
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`): over JTAG (`UOS_MQPRO_LOADER=jtag
+    ./run.sh --hwd-only`), 22/22 in CTest (134 s): the 18 passed, the
+    Wi-Fi tests included (`wifi-net` 13.2 s, `wifi-ram-disk` 12.3 s), the 4
+    SD card tests skipped. Then, card in, over xfel (`UOS_MQPRO_LOADER=xfel
+    ./run.sh --no-build test sd_test smp-mat-sdcard-test smp-num-test
+    smp-pipeline-test`): 4/4 (`sd_test` 2.9 s, `smp-mat-sdcard-test` 2.9 s,
+    `smp-num-test` 18.5 s, `smp-pipeline-test` 32.1 s). All 22 pass.
+    - Do not run `xfel ddr d1` and `xfel jtag` by hand before a JTAG run:
+      `jtag-run.cmake` does both before each test. Done by hand first, the
+      runner's own `xfel ddr d1` then found the boot ROM no longer
+      answering ("usb bulk send error", "xfel ddr failed", then "the board
+      is not in FEL"); unplugging and plugging the OTG cable back in
+      (fresh FEL) cleared it.
 
 The hand-made tests are **local tests**. `scripts/local-tests.txt` lists
 them, and `micro-os-plus-iii/tests/platforms/<p>/tests/tests.local.cmake`
@@ -395,6 +409,15 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     - `weactf411-spi-stdcpp`: 5/5 (`spi-pipeline`, `mtp-args` 7/7,
       `mtp-example` 24/24, `mtp-stdcpp` 72/72, `spi-stdcpp-test` 104/104).
     - Every workspace has now run on its board from the suite.
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), the same WCH-Link (`./run.sh
+    --hwd-only`; the platform's `openocd.cfg` accepts only `0d28:0204` and
+    `1a86:8011`, so the Pico 2's Debug Probe, attached too, was not
+    taken), at the first run, with the same counts:
+    - this folder: 3/3 (59 s; `mos-test1`, `mtp-args` 7/7, `mtp-example`
+      24/24);
+    - `weactf411-spi-stdcpp`: 5/5 (236 s; `spi-pipeline`, `mtp-args` 7/7,
+      `mtp-example` 24/24, `mtp-stdcpp` 72/72, `spi-stdcpp-test` 104/104).
 
 - **Zero 2 W AArch32** (`rpi-zero-2w-aarch32`, `PROBE=cmsis-dap ./run.sh
   --hwd-only`, JTAG at 10000 kHz): 5/5 passed.
