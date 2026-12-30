@@ -1,26 +1,26 @@
 {
   "schemaVersion": 2,
   "layout": "v2",
-  "generatedAt": "2026-12-10T09:08:38.051Z",
+  "generatedAt": "2026-12-30T15:18:31.247Z",
   "generator": {
     "name": "micro-os-scaffold",
     "version": "1.0.0",
     "cli": "/home/dan/Work/micro-os-scaffold/bin/scaffold.js"
   },
   "sourceRoot": "/home/dan/Work_SMP/micro-os-plus-iii-suite",
-  "sourceCommit": "d409c16",
+  "sourceCommit": "41693b8",
   "destination": "/home/dan/Work/micro-os-scaffold-ctest-examples/weactf411-spi-stdcpp",
   "kernel": {
     "dir": "micro-os-plus-iii",
     "version": "7.2.0-pre.1",
-    "commit": "0d4b24ef"
+    "commit": "1f9ef2d7"
   },
   "packages": [
     {
       "id": "micro-os-plus-iii-cortexm",
       "dir": "cortexm/micro-os-plus-iii-cortexm",
       "version": "2.0.0-pre.1",
-      "commit": "9a29944"
+      "commit": "558b738"
     },
     {
       "id": "micro-os-plus-iii-devices-stm32f4",

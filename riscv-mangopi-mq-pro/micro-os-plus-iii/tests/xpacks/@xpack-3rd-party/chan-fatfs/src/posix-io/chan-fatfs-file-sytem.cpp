@@ -1,7 +1,7 @@
 /*
  * This file is part of the µOS++ distribution.
  *   (https://github.com/micro-os-plus)
- * Copyright (c) 2018-2023 Liviu Ionescu. All rights reserved.
+ * Copyright (c) 2018-2026 Liviu Ionescu. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software
  * for any purpose is hereby granted, under the terms of the MIT license.
@@ -47,26 +47,27 @@ namespace os
 #endif
 
     // Explicit template instantiation.
-    template class file_system_implementable<chan_fatfs_file_system_impl> ;
+    template class file_system_implementable<chan_fatfs_file_system_impl>;
 
 #pragma GCC diagnostic pop
 
     // ========================================================================
 
     chan_fatfs_file_system_impl::chan_fatfs_file_system_impl (
-        block_device& device) :
-        file_system_impl
-          { device }
+        block_device& device)
+        : file_system_impl{ device }
     {
 #if defined(OS_TRACE_POSIX_IO_CHAN_FATFS)
-      trace::printf ("chan_fatfs_file_system_impl::%s()=@%p\n", __func__, this);
+      trace::printf ("chan_fatfs_file_system_impl::%s()=@%p\n", __func__,
+                     this);
 #endif
     }
 
     chan_fatfs_file_system_impl::~chan_fatfs_file_system_impl ()
     {
 #if defined(OS_TRACE_POSIX_IO_CHAN_FATFS)
-      trace::printf ("chan_fatfs_file_system_impl::%s() @%p\n", __func__, this);
+      trace::printf ("chan_fatfs_file_system_impl::%s() @%p\n", __func__,
+                     this);
 #endif
       if (fs_ != nullptr)
         {
@@ -90,11 +91,11 @@ namespace os
     chan_fatfs_file_system_impl::do_vmkfs (int options, std::va_list args)
     {
       BYTE opt = static_cast<BYTE> (options);
-      BYTE partition = static_cast<BYTE> (va_arg(args, int));
-      DWORD au_bytes = va_arg(args, size_t);
-      void* work = va_arg(args, void*);
-      UINT size = static_cast<UINT> (va_arg(args, size_t));
-      va_end(args);
+      BYTE partition = static_cast<BYTE> (va_arg (args, int));
+      DWORD au_bytes = va_arg (args, size_t);
+      void* work = va_arg (args, void*);
+      UINT size = static_cast<UINT> (va_arg (args, size_t));
+      va_end (args);
 
       // Guarantee the volume is not mounted.
       ff_fs_.fs_type = 0;
@@ -126,9 +127,9 @@ namespace os
       BYTE vol = 0;
       if (flags & FF_MOUNT_FLAGS_HAS_VOLUME)
         {
-          vol = static_cast<BYTE> (va_arg(args, int));
+          vol = static_cast<BYTE> (va_arg (args, int));
         }
-      va_end(args);
+      va_end (args);
 
       FRESULT res;
       res = f_mount (&device (), vol, &ff_fs_);
@@ -223,7 +224,7 @@ namespace os
     file*
     chan_fatfs_file_system_impl::do_vopen (
         /* class */ file_system& fs, const char* path, int oflag,
-        std::va_list args __attribute__((unused)))
+        std::va_list args __attribute__ ((unused)))
     {
       fs_ = &fs;
       BYTE mode = compute_mode (oflag);
@@ -235,8 +236,8 @@ namespace os
 #elif defined(__GNUC__)
 #pragma GCC diagnostic ignored "-Wuseless-cast"
 #endif
-      FIL* ff_fil =
-          (static_cast<chan_fatfs_file_impl&> (fil->impl ())).impl_data ();
+      FIL* ff_fil
+          = (static_cast<chan_fatfs_file_impl&> (fil->impl ())).impl_data ();
 #pragma GCC diagnostic pop
 
       FRESULT res = f_open (&ff_fs_, ff_fil, path, mode);
@@ -262,8 +263,8 @@ namespace os
 #elif defined(__GNUC__)
 #pragma GCC diagnostic ignored "-Wuseless-cast"
 #endif
-      FFDIR* ff_dir =
-          &((static_cast<chan_fatfs_directory_impl&> (dir->impl ())).ff_dir_);
+      FFDIR* ff_dir = &(
+          (static_cast<chan_fatfs_directory_impl&> (dir->impl ())).ff_dir_);
 #pragma GCC diagnostic pop
 
       FRESULT res = f_opendir (&ff_fs_, ff_dir, dirname);
@@ -322,7 +323,7 @@ namespace os
         }
 
       // #pragma clang diagnostic ignored "-Wunsafe-buffer-usage-in-libc-call"
-      memset (buf, 0, sizeof(struct stat));
+      memset (buf, 0, sizeof (struct stat));
 
       buf->st_size = static_cast<off_t> (fno.fsize);
       mode_t mode = S_IRUSR;
@@ -348,9 +349,10 @@ namespace os
 
     // http://pubs.opengroup.org/onlinepubs/9699919799/functions/truncate.html
     int
-    chan_fatfs_file_system_impl::do_truncate (
-        const char* path __attribute__((unused)),
-        off_t length __attribute__((unused)))
+    chan_fatfs_file_system_impl::do_truncate (const char* path
+                                              __attribute__ ((unused)),
+                                              off_t length
+                                              __attribute__ ((unused)))
     {
       // TODO: open, lseek, truncate, close.
       errno = ENOSYS; // Not implemented
@@ -426,8 +428,8 @@ namespace os
 
     // http://pubs.opengroup.org/onlinepubs/9699919799/functions/mkdir.html
     int
-    chan_fatfs_file_system_impl::do_mkdir (const char* path,
-                                           mode_t mode __attribute__((unused)))
+    chan_fatfs_file_system_impl::do_mkdir (const char* path, mode_t mode
+                                           __attribute__ ((unused)))
     {
 #if defined(OS_TRACE_POSIX_IO_CHAN_FATFS)
       trace::printf ("chan_fatfs_file_system_impl::%s(\"%s\") 0x%02X 0x%02X\n",
@@ -532,7 +534,7 @@ namespace os
       return 0;
     }
 
-  // ========================================================================
+    // ========================================================================
   } /* namespace posix */
 } /* namespace os */
 

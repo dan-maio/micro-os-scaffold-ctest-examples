@@ -1,10 +1,10 @@
 [![GitHub package.json version](https://img.shields.io/github/package-json/v/xpack-3rd-party/chan-fatfs-xpack)](https://github.com/xpack-3rd-party/chan-fatfs-xpack/blob/xpack/package.json)
 [![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/xpack-3rd-party/chan-fatfs-xpack)](https://github.com/xpack-3rd-party/chan-fatfs-xpack/tags/)
 
-# An xpm/npm package with Chan FAT FS
+# An xpm/npm package with Chan FatFs
 
 This project provides a convenient way to integrate the
-[Chan FAT FS](http://elm-chan.org/fsw/ff/00index_e.html)
+[Chan FatFs](http://elm-chan.org/fsw/ff/00index_e.html)
 into the xpm/npm ecosystem, by allowing to install it as a package dependency.
 
 The open-source project is hosted on GitHub as
@@ -16,7 +16,7 @@ This page is addressed to developers who plan to include this source
 library into their own projects.
 
 For maintainer info, please see the
-[README-MAINTAINER-XPACK](README-MAINTAINER-XPACK.md) file.
+[README-MAINTAINER](maintenance/docs/README-MAINTAINER.md) file.
 
 ## Install
 
@@ -61,7 +61,7 @@ This source code library can be installed as a sub-folder below `xpacks` with:
 cd my-project
 xpm init # Add a package.json if not already present
 
-xpm install github:xpack-3rd-party/chan-fatfs-xpack#v0.13.1-6 --save-dev --copy
+xpm install github:xpack-3rd-party/chan-fatfs-xpack#v0.13.1-7 --save-dev --copy
 
 ls -l xpacks/@xpack-3rd-party/chan-fatfs
 ```
@@ -178,7 +178,7 @@ dependency with:
 ```cmake
 target_link_libraries(your-target PRIVATE
 
-  xpacks::chan-fatfs
+  xpack-3rd-party::chan-fatfs
 )
 ```
 

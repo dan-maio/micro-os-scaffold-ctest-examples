@@ -1,22 +1,7 @@
 {
   "name": "@xpack-3rd-party/arm-cmsis-rtos-validator",
-  "version": "1.0.0-5",
+  "version": "1.0.0-6",
   "description": "A source code library with the Arm CMSIS RTOS validator",
-  "main": "",
-  "scripts": {
-    "npm-install": "npm install",
-    "npm-pack": "npm pack --dry-run",
-    "postversion": "git push origin --all && git push origin --tags",
-    "git-log": "git log --pretty='%cd * %h %s' --date=short"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack.git"
-  },
-  "homepage": "https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack",
-  "bugs": {
-    "url": "https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack/issues"
-  },
   "keywords": [
     "xpack",
     "c++",
@@ -27,6 +12,7 @@
     "validator",
     "test"
   ],
+  "license": "LICENSE.pdf",
   "author": {
     "name": "Liviu Ionescu",
     "email": "ilg@livius.net",
@@ -38,24 +24,62 @@
       "url": "https://arm-software.github.io/CMSIS_5/RTOS/html/rtosValidation.html"
     }
   ],
-  "license": "LICENSE.pdf",
-  "config": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack.git"
+  },
+  "homepage": "https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack#readme",
+  "bugs": {
+    "url": "https://github.com/xpack-3rd-party/arm-cmsis-rtos-validator-xpack/issues"
+  },
+  "$dependenciesUrls": {
+    "del-cli": "https://www.npmjs.com/package/del-cli",
+    "glob": "https://www.npmjs.com/package/glob",
+    "json": "https://www.npmjs.com/package/json",
+    "json5": "https://www.npmjs.com/package/json5",
+    "jsonc-parser": "https://www.npmjs.com/package/jsonc-parser",
+    "liquidjs": "https://www.npmjs.com/package/liquidjs"
+  },
   "dependencies": {},
-  "bundleDependencies": [],
-  "devDependencies": {},
+  "devDependencies": {
+    "del-cli": "^8.0.1",
+    "glob": "^15.0.0",
+    "json": "^11.0.0",
+    "json5": "^2.2.3",
+    "jsonc-parser": "^3.3.1",
+    "liquidjs": "^10.30.1",
+    "prettier": "^3.9.10"
+  },
+  "scripts": {
+    "generate-top-commons": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs --clean --micro-os-plus-iii",
+    "npm-install": "npm install",
+    "npm-link-helper": "npm link @xpack/npm-packages-helper",
+    "npm-outdated": "npm outdated",
+    "npm-ci": "npm ci",
+    "npm-pack": "npm pack --dry-run --loglevel=info",
+    "npm-link": "npm link",
+    "git-log": "git log --pretty='%cd * %h %s' --date=short",
+    "update-changelog": "node maintenance/scripts/update-changelog.mjs CHANGELOG-XPACK.md",
+    "reorder-package-json": "node maintenance/scripts/reorder-package-json.mjs",
+    "npm-deep-clean": "del-cli node_modules package-lock.json *.tgz",
+    "postversion": "git push origin --all && git push origin --tags"
+  },
   "xpack": {
-    "minimumXpmRequired": "0.16.2",
-    "dependencies": {},
-    "$dependenciesUrls": [
-      "https://github.com/micro-os-plus",
-      "https://github.com/xpack-3rd-party",
-      "https://github.com/xpack-dev-tools"
-    ],
-    "devDependencies": {},
-    "properties": {},
-    "actions": {
-      "xpm-link": "xpm link"
+    "minimumXpmRequired": "0.23.2",
+    "devDependencies": {
+      "@xpack-dev-tools/clang": "21.1.8-1.1"
     },
-    "buildConfigurations": {}
+    "actions": {
+      "xpm-deep-clean": "del-cli xpacks",
+      "xpm-install": "xpm install",
+      "xpm-link": "xpm link",
+      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs --skip-meson \"xcdl-package.json*\"",
+      "cmake-format": "node maintenance/scripts/cmake-format.mjs",
+      "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
+      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

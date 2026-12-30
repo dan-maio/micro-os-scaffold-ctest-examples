@@ -127,14 +127,14 @@ mutexes or `mtp_board::atomic_add ()` there.
 
 ## Source
 
-The source repository is at `d409c16`; the folders it holds:
+The source repository is at `41693b8`; the folders it holds:
 
 | Repository | Folder | Version | Commit |
 | --- | --- | --- | --- |
-| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `0d4b24ef` |
-| micro-os-plus-iii-aarch32 | `aarch32/micro-os-plus-iii-aarch32` | 0.1.0-pre.1 | `2bedd46` |
-| micro-os-plus-iii-devices-bcm283x | `common/micro-os-plus-iii-devices-bcm283x` | 0.1.0-pre.1 | `d95a58f` |
-| micro-os-plus-iii-devices-storage | `common/micro-os-plus-iii-devices-storage` | 0.1.0-pre.1 | `f1562d0` |
+| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `1f9ef2d7` |
+| micro-os-plus-iii-aarch32 | `aarch32/micro-os-plus-iii-aarch32` | 0.1.0-pre.1 | `709869f` |
+| micro-os-plus-iii-devices-bcm283x | `common/micro-os-plus-iii-devices-bcm283x` | 0.1.0-pre.1 | `b23ac6f` |
+| micro-os-plus-iii-devices-storage | `common/micro-os-plus-iii-devices-storage` | 0.1.0-pre.1 | `6bbe18c` |
 
 Build verification when scaffolded:
 

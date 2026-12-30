@@ -1,81 +1,141 @@
 # -----------------------------------------------------------------------------
+# DO NOT EDIT! Automatically generated from template file:
+# xcdl-package.jsonc
 #
 # This file is part of the µOS++ project (https://micro-os-plus.github.io/).
-# Copyright (c) 2021-2023 Liviu Ionescu. All rights reserved.
+# Copyright (c) 2021-2026 Liviu Ionescu. All rights reserved.
 #
-# Permission to use, copy, modify, and/or distribute this software
-# for any purpose is hereby granted, under the terms of the MIT license.
+# Permission to use, copy, modify, and/or distribute this software for any
+# purpose is hereby granted, under the terms of the MIT license.
 #
-# If a copy of the license was not distributed with this file, it can
-# be obtained from https://opensource.org/licenses/mit.
+# If a copy of the license was not distributed with this file, it can be
+# obtained from https://opensource.org/licenses/mit.
 #
 # -----------------------------------------------------------------------------
 
-# This file is intended to be consumed by applications with:
+# This file is intended to be used by applications via:
 #
 # `add_subdirectory("xpacks/@xpack-3rd-party/chan-fatfs")`
 #
-# The result is an interface library that can be added to the linker with:
+# This creates libraries that can be linked to a target with:
 #
-# `target_link_libraries(your-target PUBLIC xpacks::chan-fatfs)`
+# ~~~
+# target_link_libraries(your-target PUBLIC xpack-3rd-party::chan-fatfs)
+# ~~~
 
 # -----------------------------------------------------------------------------
-## Preamble ##
 
-# https://cmake.org/cmake/help/v3.20/
-cmake_minimum_required (VERSION 3.20)
-
-project (xpacks-chan-fatfs DESCRIPTION "Chan FAT-FS")
+# To access the optional functions, include the
+# `cmake/micro-os-plus-build-helper.cmake` file from the
+# `@micro-os-plus/build-helper` package.
 
 if (COMMAND xpack_get_package_name_and_version)
   xpack_get_package_name_and_version (
     "${CMAKE_CURRENT_SOURCE_DIR}/package.json"
   )
-  message (VERBOSE
-           "Processing xPack ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
+  message (
+    VERBOSE
+    "Processing xpm package ${PACKAGE_JSON_NAME}@${PACKAGE_JSON_VERSION}..."
   )
 endif ()
 
 # -----------------------------------------------------------------------------
-## The project library definitions ##
 
-add_library (xpacks-chan-fatfs-interface INTERFACE EXCLUDE_FROM_ALL)
-
-# -----------------------------------------------------------------------------
-# Target settings.
-
-target_include_directories (xpacks-chan-fatfs-interface INTERFACE "include")
-
-target_sources (
-  xpacks-chan-fatfs-interface
-  INTERFACE source/ff.c
-            source/ffunicode.c
-            src/posix-io/chan-fatfs-directory.cpp
-            src/posix-io/chan-fatfs-file-sytem.cpp
-            src/posix-io/chan-fatfs-file.cpp
-            src/posix-io/diskio.cpp
-            src/posix-io/ffsystem.cpp
-            src/posix-io/utils.cpp
-)
-
-target_compile_definitions (xpacks-chan-fatfs-interface INTERFACE # None.
-)
-
-target_compile_options (xpacks-chan-fatfs-interface INTERFACE # None.
-)
-
-target_link_libraries (xpacks-chan-fatfs-interface INTERFACE # None.
-)
-
-if (COMMAND xpack_display_target_lists)
-  xpack_display_target_lists (xpacks-chan-fatfs-interface)
+if (CMAKE_VERSION VERSION_LESS 3.20)
+  message (
+    FATAL_ERROR "@xpack-3rd-party/chan-fatfs requires CMake 3.20 or later;"
+                "found ${CMAKE_VERSION}"
+  )
 endif ()
 
 # -----------------------------------------------------------------------------
-# Aliases.
 
+# https://cmake.org/cmake/help/v3.20/command/add_library.html?highlight=interface#interface-libraries
+# Interface libraries are the main targets, which consumers (like embedded
+# applications) link against. It defines the public API and properties of the
+# library; sources are propagated to and compiled by each consumer.
+#
+# When the XCDL component requests them in `cdlArtefacts`, an objects library
+# and/or a static library are also defined, each built independently from the
+# same public and private parts, so that the sources are compiled once for all
+# the consumers, with their private settings, which do not reach them.
+#
+# The objects and static libraries carry no configuration of their own (the
+# target options, the application configuration headers); the consumer must
+# provide it to each of them that it uses (for example by prepending the
+# compile options common to all its targets).
+
+# Visibility keywords: PRIVATE applies to the target itself; INTERFACE passes
+# properties up to targets that link against it; PUBLIC does both.
+
+# -----------------------------------------------------------------------------
+
+# Chan FatFs.
+
+# The XCDL definitions are split into two libraries, one public and one private.
+
+# The public part: the definitions also needed by the consumers, and the
+# public parts of the dependencies.
+add_library (
+  xpack-3rd-party-chan-fatfs-public-interface INTERFACE EXCLUDE_FROM_ALL
+)
+
+target_include_directories (
+  xpack-3rd-party-chan-fatfs-public-interface INTERFACE "include"
+)
+
+# The private part: the sources, and the definitions used only to compile
+# them.
+add_library (
+  xpack-3rd-party-chan-fatfs-private-interface INTERFACE EXCLUDE_FROM_ALL
+)
+
+target_sources (
+  xpack-3rd-party-chan-fatfs-private-interface
+  INTERFACE "source/ff.c"
+            "source/ffunicode.c"
+            "src/posix-io/chan-fatfs-directory.cpp"
+            "src/posix-io/chan-fatfs-file-sytem.cpp"
+            "src/posix-io/chan-fatfs-file.cpp"
+            "src/posix-io/diskio.cpp"
+            "src/posix-io/ffsystem.cpp"
+            "src/posix-io/utils.cpp"
+)
+
+# The full interface library: the public and the private parts, and the full
+# interface libraries of the dependencies; the sources are compiled by each
+# consumer.
+add_library (xpack-3rd-party-chan-fatfs-interface INTERFACE EXCLUDE_FROM_ALL)
+
+target_link_libraries (
+  xpack-3rd-party-chan-fatfs-interface
+  INTERFACE xpack-3rd-party-chan-fatfs-public-interface
+            xpack-3rd-party-chan-fatfs-private-interface
+)
+
+if (COMMAND xpack_display_target_lists)
+  xpack_display_target_lists (xpack-3rd-party-chan-fatfs-public-interface)
+  xpack_display_target_lists (xpack-3rd-party-chan-fatfs-private-interface)
+  xpack_display_target_lists (xpack-3rd-party-chan-fatfs-interface)
+endif ()
+
+# -----------------------------------------------------------------------------
+# Alias.
+
+# Export an alias target using namespaced syntax (Project::Target). This is the
+# canonical pattern for consumption via target_link_libraries(), whether the
+# dependency is added via add_subdirectory(), FetchContent, or an installed
+# package via find_package(). Using "::" lets CMake detect an invalid or
+# misspelled target name at configure time, rather than silently passing it
+# through to the linker as a plain string or flag. Note: alias targets are
+# read-only; properties must be set on the underlying target, not on the alias
+# itself.
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
-add_library (xpacks::chan-fatfs ALIAS xpacks-chan-fatfs-interface)
-message (VERBOSE "> xpacks::chan-fatfs -> xpacks-chan-fatfs-interface")
+add_library (
+  xpack-3rd-party::chan-fatfs ALIAS xpack-3rd-party-chan-fatfs-interface
+)
+message (VERBOSE
+         "> xpack-3rd-party::chan-fatfs -> xpack-3rd-party-chan-fatfs-interface"
+)
 
 # -----------------------------------------------------------------------------

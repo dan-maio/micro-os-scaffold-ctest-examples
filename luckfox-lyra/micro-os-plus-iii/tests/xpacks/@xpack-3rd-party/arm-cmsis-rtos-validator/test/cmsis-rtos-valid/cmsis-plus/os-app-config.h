@@ -1,7 +1,7 @@
 /*
  * This file is part of the µOS++ distribution.
  *   (https://github.com/micro-os-plus)
- * Copyright (c) 2016-2023 Liviu Ionescu. All rights reserved.
+ * Copyright (c) 2016-2026 Liviu Ionescu. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software
  * for any purpose is hereby granted, under the terms of the MIT license.
@@ -21,9 +21,9 @@
 // ----------------------------------------------------------------------------
 
 #if defined(DEBUG)
-#define OS_INTEGER_SYSTICK_FREQUENCY_HZ                     (1000)
+#define OS_INTEGER_SYSTICK_FREQUENCY_HZ (1000)
 #else
-#define OS_INTEGER_SYSTICK_FREQUENCY_HZ                     (1000)
+#define OS_INTEGER_SYSTICK_FREQUENCY_HZ (1000)
 #endif
 
 #if defined(__ARM_EABI__)
@@ -42,23 +42,23 @@
 
 #endif
 
-#define OS_INCLUDE_RTOS_STATISTICS_THREAD_CONTEXT_SWITCHES  (1)
-#define OS_INCLUDE_RTOS_STATISTICS_THREAD_CPU_CYCLES        (1)
+#define OS_INCLUDE_RTOS_STATISTICS_THREAD_CONTEXT_SWITCHES (1)
+#define OS_INCLUDE_RTOS_STATISTICS_THREAD_CPU_CYCLES (1)
 
 // ----------------------------------------------------------------------------
 
 #if defined(USE_FREERTOS)
 
 // Request the inclusion of a custom implementations.
-#define OS_USE_RTOS_PORT_SCHEDULER                      (1)
+#define OS_USE_RTOS_PORT_SCHEDULER (1)
 
 #if 1
-#define OS_USE_RTOS_PORT_TIMER                          (1)
+#define OS_USE_RTOS_PORT_TIMER (1)
 //#define OS_USE_RTOS_PORT_CLOCK_SYSTICK_WAIT_FOR        (1)
-#define OS_USE_RTOS_PORT_MUTEX                          (1)
-#define OS_USE_RTOS_PORT_SEMAPHORE                      (1)
-#define OS_USE_RTOS_PORT_MESSAGE_QUEUE                  (1)
-#define OS_USE_RTOS_PORT_EVENT_FLAGS                    (1)
+#define OS_USE_RTOS_PORT_MUTEX (1)
+#define OS_USE_RTOS_PORT_SEMAPHORE (1)
+#define OS_USE_RTOS_PORT_MESSAGE_QUEUE (1)
+#define OS_USE_RTOS_PORT_EVENT_FLAGS (1)
 #endif
 
 #endif /* defined(USE_FREERTOS) */

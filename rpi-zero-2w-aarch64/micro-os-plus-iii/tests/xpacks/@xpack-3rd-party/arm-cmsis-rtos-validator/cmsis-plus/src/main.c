@@ -1,7 +1,7 @@
 /*
  * This file is part of the µOS++ distribution.
  *   (https://github.com/micro-os-plus)
- * Copyright (c) 2016-2023 Liviu Ionescu. All rights reserved.
+ * Copyright (c) 2016-2026 Liviu Ionescu. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software
  * for any purpose is hereby granted, under the terms of the MIT license.
@@ -27,9 +27,10 @@ sigusr1_init (void);
 
 int
 //os_main (int argc, char* argv[])
-os_main (int argc __attribute__((unused)), char* argv[] __attribute__((unused)))
+os_main (int argc __attribute__ ((unused)),
+         char* argv[] __attribute__ ((unused)))
 {
-#if defined(__APPLE__)  || defined(__linux__)
+#if defined(__APPLE__) || defined(__linux__)
   sigusr1_init ();
 #endif
 
@@ -46,16 +47,16 @@ ARM_CMSIS_VALIDATOR_IRQHandler (void);
 
 void
 ARM_CMSIS_VALIDATOR_IRQHandler (void)
-  {
-    if (TST_IRQHandler != NULL)
-      {
-        TST_IRQHandler ();
-        return;
-      }
-    __asm__ volatile ("bkpt 0");
-    for (;;)
+{
+  if (TST_IRQHandler != NULL)
+    {
+      TST_IRQHandler ();
+      return;
+    }
+  __asm__ volatile ("bkpt 0");
+  for (;;)
     ;
-  }
+}
 
 #elif defined(__APPLE__) || defined(__linux__)
 
@@ -73,8 +74,8 @@ void
 sigusr1_init (void)
 {
   struct sigaction sa;
-  sigemptyset(&sa.sa_mask);
-  sigaddset(&sa.sa_mask, SIGALRM);
+  sigemptyset (&sa.sa_mask);
+  sigaddset (&sa.sa_mask, SIGALRM);
 #if defined(__APPLE__)
   sa.__sigaction_u.__sa_handler = sigusr1_handler;
 #elif defined(__linux__)
@@ -92,8 +93,8 @@ sigusr1_init (void)
   sa.sa_flags = SA_RESTART;
   sigaction (SIGUSR1, &sa, NULL);
 
-  sigemptyset(&sigusr1_set);
-  sigaddset(&sigusr1_set, SIGUSR1);
+  sigemptyset (&sigusr1_set);
+  sigaddset (&sigusr1_set, SIGUSR1);
 
   sigprocmask (SIG_BLOCK, &sigusr1_set, NULL);
 }
@@ -132,7 +133,7 @@ void
 NVIC_SetPendingIRQ (int i);
 
 void
-NVIC_DisableIRQ (int i __attribute__((unused)))
+NVIC_DisableIRQ (int i __attribute__ ((unused)))
 {
 #if defined(TRACE)
   // trace_printf ("%s()\n", __func__);
@@ -141,7 +142,7 @@ NVIC_DisableIRQ (int i __attribute__((unused)))
 }
 
 void
-NVIC_EnableIRQ (int i __attribute__((unused)))
+NVIC_EnableIRQ (int i __attribute__ ((unused)))
 {
 #if defined(TRACE)
   // trace_printf ("%s()\n", __func__);
@@ -150,7 +151,7 @@ NVIC_EnableIRQ (int i __attribute__((unused)))
 }
 
 void
-NVIC_SetPendingIRQ (int i __attribute__((unused)))
+NVIC_SetPendingIRQ (int i __attribute__ ((unused)))
 {
 #if defined(TRACE)
   // trace_printf ("%s()\n", __func__);

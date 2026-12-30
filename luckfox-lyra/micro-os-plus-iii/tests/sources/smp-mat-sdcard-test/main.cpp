@@ -314,7 +314,10 @@ private:
 
 static ThreadPool g_pool;
 static char pool_thread_names[POOL_SIZE][16];
-static thread::stack::element_t pool_stacks[POOL_SIZE][512];
+// Aligned for thread::stack::initialize(), which aligns the bottom to an
+// allocation element and fails if less than stack::min_size() remains.
+alignas (thread::stack::allocation_element_t) static thread::stack::element_t
+    pool_stacks[POOL_SIZE][512];
 static thread* pool_threads[POOL_SIZE];
 
 static void*
@@ -339,7 +342,9 @@ ThreadPool::start ()
       pool_threads[i]
           = new thread (pool_thread_names[i], pool_worker_func, this, attr);
       // Alternate workers across the two cores.
+#if defined(OS_USE_SMP_SCHEDULER)
       pool_threads[i]->cpu_affinity (1u << (i % OS_NCPU));
+#endif
     }
 }
 
@@ -425,7 +430,8 @@ static float b_classic[N];
 static float LU_k_T[B][B];
 static int pivot_k_T[B];
 
-static thread::stack::element_t solver_stacks[OS_NCPU][1024];
+alignas (thread::stack::allocation_element_t) static thread::stack::element_t
+    solver_stacks[OS_NCPU][1024];
 static thread* solver_threads[OS_NCPU];
 static char solver_thread_names[OS_NCPU][16];
 
@@ -889,7 +895,10 @@ os_main (int /*argc*/, char* /*argv*/[])
 {
   using namespace os::rtos;
 
+  // A one-core board (no SMP scheduler) has nothing to pin to.
+#if defined(OS_USE_SMP_SCHEDULER)
   this_thread::thread ().cpu_affinity (1u << 0);
+#endif
 
   timer_init ();
 
@@ -1012,7 +1021,9 @@ os_main (int /*argc*/, char* /*argv*/[])
       solver_threads[c]
           = new thread (solver_thread_names[c], solver_thread_func,
                         reinterpret_cast<void*> (c), attr);
+#if defined(OS_USE_SMP_SCHEDULER)
       solver_threads[c]->cpu_affinity (1u << c);
+#endif
     }
 
   static blink_led led;

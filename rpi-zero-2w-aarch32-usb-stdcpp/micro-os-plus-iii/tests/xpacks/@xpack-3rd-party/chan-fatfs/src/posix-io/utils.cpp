@@ -1,7 +1,7 @@
 /*
  * This file is part of the µOS++ distribution.
  *   (https://github.com/micro-os-plus)
- * Copyright (c) 2018-2023 Liviu Ionescu. All rights reserved.
+ * Copyright (c) 2018-2026 Liviu Ionescu. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software
  * for any purpose is hereby granted, under the terms of the MIT license.
@@ -33,7 +33,7 @@
 extern "C" time_t
 timegm (struct tm* tim_p);
 
-# endif // !defined(linux)
+#endif // !defined(linux)
 
 // ----------------------------------------------------------------------------
 
@@ -44,9 +44,9 @@ fatfs_to_mstime (time_t time)
   gmtime_r (&time, &tm);
 
   WORD fdate = static_cast<WORD> (((tm.tm_year - (1980 - 1900)) << 9)
-      | ((tm.tm_mon + 1) << 5) | (tm.tm_mday));
+                                  | ((tm.tm_mon + 1) << 5) | (tm.tm_mday));
   WORD ftime = static_cast<WORD> (((tm.tm_hour) << 11) | ((tm.tm_min) << 5)
-      | (tm.tm_sec / 2));
+                                  | (tm.tm_sec / 2));
 
   return ((static_cast<DWORD> (fdate) << 16) | ftime);
 }

@@ -1,7 +1,7 @@
 /*
  * This file is part of the µOS++ distribution.
  *   (https://github.com/micro-os-plus)
- * Copyright (c) 2018-2023 Liviu Ionescu. All rights reserved.
+ * Copyright (c) 2018-2026 Liviu Ionescu. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software
  * for any purpose is hereby granted, under the terms of the MIT license.
@@ -43,9 +43,9 @@ namespace os
       // --------------------------------------------------------------------
 
     public:
-
       using file_type = file_implementable<chan_fatfs_file_impl>;
-      using directory_type = directory_implementable<chan_fatfs_directory_impl>;
+      using directory_type
+          = directory_implementable<chan_fatfs_directory_impl>;
 
       // ----------------------------------------------------------------------
       /**
@@ -54,7 +54,6 @@ namespace os
        */
 
     public:
-
       chan_fatfs_file_system_impl (block_device& device);
 
       /**
@@ -62,19 +61,21 @@ namespace os
        */
 
       // The rule of five.
-      chan_fatfs_file_system_impl (const chan_fatfs_file_system_impl&) = delete;
+      chan_fatfs_file_system_impl (const chan_fatfs_file_system_impl&)
+          = delete;
       chan_fatfs_file_system_impl (chan_fatfs_file_system_impl&&) = delete;
       chan_fatfs_file_system_impl&
-      operator= (const chan_fatfs_file_system_impl&) = delete;
+      operator= (const chan_fatfs_file_system_impl&)
+          = delete;
       chan_fatfs_file_system_impl&
-      operator= (chan_fatfs_file_system_impl&&) = delete;
+      operator= (chan_fatfs_file_system_impl&&)
+          = delete;
 
       /**
        * @endcond
        */
 
-      virtual
-      ~chan_fatfs_file_system_impl () override;
+      virtual ~chan_fatfs_file_system_impl () override;
 
       /**
        * @}
@@ -87,7 +88,6 @@ namespace os
        */
 
     public:
-
       // ----------------------------------------------------------------------
       // Implementations.
 
@@ -149,12 +149,10 @@ namespace os
 
       // ----------------------------------------------------------------------
     protected:
-
       BYTE
       compute_mode (int oflag);
 
     protected:
-
       /**
        * @cond ignore
        */
@@ -166,109 +164,109 @@ namespace os
       /**
        * @endcond
        */
-
     };
 
     // ========================================================================
 
-    template<typename L>
-      class chan_fatfs_file_system_impl_lockable : public chan_fatfs_file_system_impl
-      {
-        // --------------------------------------------------------------------
+    template <typename L>
+    class chan_fatfs_file_system_impl_lockable
+        : public chan_fatfs_file_system_impl
+    {
+      // --------------------------------------------------------------------
 
-      public:
+    public:
+      using lockable_type = L;
 
-        using lockable_type = L;
+      using file_type = file_lockable<chan_fatfs_file_impl, L>;
+      using directory_type = directory_lockable<chan_fatfs_directory_impl, L>;
 
-        using file_type = file_lockable<chan_fatfs_file_impl, L>;
-        using directory_type = directory_lockable<chan_fatfs_directory_impl, L>;
-
-        // ----------------------------------------------------------------------
-        /**
+      // ----------------------------------------------------------------------
+      /**
          * @name Constructors & Destructor
          * @{
          */
 
-      public:
+    public:
+      chan_fatfs_file_system_impl_lockable (block_device& device,
+                                            lockable_type& locker);
 
-        chan_fatfs_file_system_impl_lockable (block_device& device,
-                                              lockable_type& locker);
-
-        /**
+      /**
          * @cond ignore
          */
 
-        // The rule of five.
-        chan_fatfs_file_system_impl_lockable (
-            const chan_fatfs_file_system_impl_lockable&) = delete;
-        chan_fatfs_file_system_impl_lockable (
-            chan_fatfs_file_system_impl_lockable&&) = delete;
-        chan_fatfs_file_system_impl_lockable&
-        operator= (const chan_fatfs_file_system_impl_lockable&) = delete;
-        chan_fatfs_file_system_impl_lockable&
-        operator= (chan_fatfs_file_system_impl_lockable&&) = delete;
+      // The rule of five.
+      chan_fatfs_file_system_impl_lockable (
+          const chan_fatfs_file_system_impl_lockable&)
+          = delete;
+      chan_fatfs_file_system_impl_lockable (
+          chan_fatfs_file_system_impl_lockable&&)
+          = delete;
+      chan_fatfs_file_system_impl_lockable&
+      operator= (const chan_fatfs_file_system_impl_lockable&)
+          = delete;
+      chan_fatfs_file_system_impl_lockable&
+      operator= (chan_fatfs_file_system_impl_lockable&&)
+          = delete;
 
-        /**
+      /**
          * @endcond
          */
 
-        virtual
-        ~chan_fatfs_file_system_impl_lockable () override;
+      virtual ~chan_fatfs_file_system_impl_lockable () override;
 
-        /**
+      /**
          * @}
          */
 
-        // ----------------------------------------------------------------------
-        /**
+      // ----------------------------------------------------------------------
+      /**
          * @name Public Member Functions
          * @{
          */
 
-      public:
+    public:
+      // ----------------------------------------------------------------------
+      // Implementations.
 
-        // ----------------------------------------------------------------------
-        // Implementations.
+      virtual file*
+      do_vopen (/* class */ file_system& fs, const char* path, int oflag,
+                std::va_list args) override;
 
-        virtual file*
-        do_vopen (/* class */ file_system& fs, const char* path, int oflag,
-                  std::va_list args) override;
+      virtual directory*
+      do_opendir (/* class */ file_system& fs, const char* dirname) override;
 
-        virtual directory*
-        do_opendir (/* class */ file_system& fs, const char* dirname) override;
+      // ----------------------------------------------------------------------
 
-        // ----------------------------------------------------------------------
+      lockable_type&
+      locker (void);
 
-        lockable_type&
-        locker (void);
-
-        /**
+      /**
          * @}
          */
 
-      protected:
-
-        /**
+    protected:
+      /**
          * @cond ignore
          */
 
-        lockable_type& locker_;
+      lockable_type& locker_;
 
-        /**
+      /**
          * @endcond
          */
-
-      };
+    };
 
     // ========================================================================
 
     // Explicit template instantiation.
-    using chan_fatfs_file_system = file_system_implementable<chan_fatfs_file_system_impl>;
+    using chan_fatfs_file_system
+        = file_system_implementable<chan_fatfs_file_system_impl>;
 
-    template<typename L>
-      using chan_fatfs_file_system_lockable = file_system_lockable<chan_fatfs_file_system_impl_lockable<L>, L>;
+    template <typename L>
+    using chan_fatfs_file_system_lockable
+        = file_system_lockable<chan_fatfs_file_system_impl_lockable<L>, L>;
 
-  // ========================================================================
+    // ========================================================================
   } /* namespace posix */
 } /* namespace os */
 
@@ -280,79 +278,80 @@ namespace os
   {
     // ========================================================================
 
-    template<typename L>
-      chan_fatfs_file_system_impl_lockable<L>::chan_fatfs_file_system_impl_lockable (
-          block_device& device, lockable_type& locker) :
-          chan_fatfs_file_system_impl
-            { device }, //
+    template <typename L>
+    chan_fatfs_file_system_impl_lockable<
+        L>::chan_fatfs_file_system_impl_lockable (block_device& device,
+                                                  lockable_type& locker)
+        : chan_fatfs_file_system_impl{ device }, //
           locker_ (locker)
-      {
+    {
 #if defined(OS_TRACE_POSIX_IO_CHAN_FATFS)
-        trace::printf ("chan_fatfs_file_system_impl_lockable::%s()=@%p\n",
-                       __func__, this);
+      trace::printf ("chan_fatfs_file_system_impl_lockable::%s()=@%p\n",
+                     __func__, this);
 #endif
-      }
+    }
 
-    template<typename L>
-      chan_fatfs_file_system_impl_lockable<L>::~chan_fatfs_file_system_impl_lockable ()
-      {
+    template <typename L>
+    chan_fatfs_file_system_impl_lockable<
+        L>::~chan_fatfs_file_system_impl_lockable ()
+    {
 #if defined(OS_TRACE_POSIX_IO_CHAN_FATFS)
-        trace::printf ("chan_fatfs_file_system_impl_lockable::%s() @%p\n",
-                       __func__, this);
+      trace::printf ("chan_fatfs_file_system_impl_lockable::%s() @%p\n",
+                     __func__, this);
 #endif
-      }
+    }
 
-    template<typename L>
-      file*
-      chan_fatfs_file_system_impl_lockable<L>::do_vopen (
-          /* class */ file_system& fs, const char* path, int oflag,
-          std::va_list args __attribute__((unused)))
-      {
-        BYTE mode = compute_mode (oflag);
+    template <typename L>
+    file*
+    chan_fatfs_file_system_impl_lockable<L>::do_vopen (
+        /* class */ file_system& fs, const char* path, int oflag,
+        std::va_list args __attribute__ ((unused)))
+    {
+      BYTE mode = compute_mode (oflag);
 
-        file_type* fil = fs.allocate_file<file_type> (locker_);
+      file_type* fil = fs.allocate_file<file_type> (locker_);
 
-        FIL* ff_fil =
-            (static_cast<chan_fatfs_file_impl&> (fil->impl ())).impl_data ();
-        FRESULT res = f_open (&ff_fs_, ff_fil, path, mode);
+      FIL* ff_fil
+          = (static_cast<chan_fatfs_file_impl&> (fil->impl ())).impl_data ();
+      FRESULT res = f_open (&ff_fs_, ff_fil, path, mode);
 
-        if (res != FR_OK)
-          {
-            errno = fatfs_compute_errno (res);
-            return nullptr;
-          }
+      if (res != FR_OK)
+        {
+          errno = fatfs_compute_errno (res);
+          return nullptr;
+        }
 
-        return fil;
-      }
+      return fil;
+    }
 
-    template<typename L>
-      directory*
-      chan_fatfs_file_system_impl_lockable<L>::do_opendir (
-          /* class */ file_system& fs, const char* dirname)
-      {
-        directory_type* dir = fs.allocate_directory<directory_type> (locker_);
+    template <typename L>
+    directory*
+    chan_fatfs_file_system_impl_lockable<L>::do_opendir (
+        /* class */ file_system& fs, const char* dirname)
+    {
+      directory_type* dir = fs.allocate_directory<directory_type> (locker_);
 
-        FFDIR* ff_dir =
-            &((static_cast<chan_fatfs_directory_impl&> (dir->impl ())).ff_dir_);
-        FRESULT res = f_opendir (&ff_fs_, ff_dir, dirname);
+      FFDIR* ff_dir = &(
+          (static_cast<chan_fatfs_directory_impl&> (dir->impl ())).ff_dir_);
+      FRESULT res = f_opendir (&ff_fs_, ff_dir, dirname);
 
-        if (res != FR_OK)
-          {
-            errno = fatfs_compute_errno (res);
-            return nullptr;
-          }
+      if (res != FR_OK)
+        {
+          errno = fatfs_compute_errno (res);
+          return nullptr;
+        }
 
-        return dir;
-      }
+      return dir;
+    }
 
-    template<typename L>
-      inline typename chan_fatfs_file_system_impl_lockable<L>::lockable_type&
-      chan_fatfs_file_system_impl_lockable<L>::locker (void)
-      {
-        return locker_;
-      }
+    template <typename L>
+    inline typename chan_fatfs_file_system_impl_lockable<L>::lockable_type&
+    chan_fatfs_file_system_impl_lockable<L>::locker (void)
+    {
+      return locker_;
+    }
 
-  // ========================================================================
+    // ========================================================================
   } /* namespace posix */
 } /* namespace os */
 

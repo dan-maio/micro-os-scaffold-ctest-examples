@@ -16,7 +16,7 @@ This page is addressed to developers who plan to include this source
 library into their own projects.
 
 For maintainer info, please see the
-[README-MAINTAINER-XPACK](README-MAINTAINER-XPACK.md) file.
+[README-MAINTAINER](maintenance/docs/README-MAINTAINER.md) file.
 
 ## Install
 
@@ -61,7 +61,7 @@ This source code library can be installed as a sub-folder below `xpacks` with:
 cd my-project
 xpm init # Add a package.json if not already present
 
-xpm install github:xpack-3rd-party/arm-cmsis-rtos-validator-xpack#1.0.0-5 --save-dev --copy
+xpm install github:xpack-3rd-party/arm-cmsis-rtos-validator-xpack#v1.0.0-6 --save-dev --copy
 
 ls -l xpacks/@xpack-3rd-party/arm-cmsis-rtos-validator
 ```
@@ -193,7 +193,7 @@ dependency with:
 ```cmake
 target_link_libraries(your-target PRIVATE
 
-  xpacks::arm-cmsis-os-validator
+  xpack-3rd-party::arm-cmsis-rtos-validator
 )
 ```
 

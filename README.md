@@ -107,12 +107,12 @@ TAP report is `micro-os-plus-iii/tests/build/<configuration>/mtp-reports/<ctest 
 
 ## Source
 
-The source repository is at `d409c16`; the folders it holds:
+The source repository is at `41693b8`; the folders it holds:
 
 | Repository | Folder | Version | Commit |
 | --- | --- | --- | --- |
-| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `0d4b24ef` |
-| micro-os-plus-iii-cortexm | `cortexm/micro-os-plus-iii-cortexm` | 2.0.0-pre.1 | `9a29944` |
+| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `1f9ef2d7` |
+| micro-os-plus-iii-cortexm | `cortexm/micro-os-plus-iii-cortexm` | 2.0.0-pre.1 | `558b738` |
 | micro-os-plus-iii-devices-stm32f4 | `cortexm/micro-os-plus-iii-devices-stm32f4` | 0.1.0-pre.1 | `578abea` |
 
 Build verification when scaffolded:

@@ -25,9 +25,9 @@ Kinds: **board** (`tests/platforms/<platform>/tests/<test>/`), **portable** and
 ```text
 micro-os-plus-iii/                         kernel 7.2.0-pre.1, complete; tests/ pruned to the selection
   tests/platforms/cortexm-pico2/           the platform: board code, linker script, openocd.cfg, tests/
-3rd-party/arm/arm-cmsis-core/              port 5.4.0-7
 cortexm/micro-os-plus-iii-cortexm/         port 2.0.0-pre.1
 cortexm/micro-os-plus-iii-devices-rp2xxx/  device package 0.1.0-pre.1
+external/arm/arm-cmsis-core/               port 5.4.0-8
 run.sh                                     the one entry point
 scripts/env.sh                             tool and library paths (generated)
 scaffold.json                              the manifest
@@ -127,14 +127,14 @@ mutexes or `mtp_board::atomic_add ()` there.
 
 ## Source
 
-The source repository is at `d409c16`; the folders it holds:
+The source repository is at `41693b8`; the folders it holds:
 
 | Repository | Folder | Version | Commit |
 | --- | --- | --- | --- |
-| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `0d4b24ef` |
-| @xpack-3rd-party/arm-cmsis-core | `3rd-party/arm/arm-cmsis-core` | 5.4.0-7 | `0e9ea0eb4` |
-| micro-os-plus-iii-cortexm | `cortexm/micro-os-plus-iii-cortexm` | 2.0.0-pre.1 | `9a29944` |
+| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `1f9ef2d7` |
+| micro-os-plus-iii-cortexm | `cortexm/micro-os-plus-iii-cortexm` | 2.0.0-pre.1 | `558b738` |
 | micro-os-plus-iii-devices-rp2xxx | `cortexm/micro-os-plus-iii-devices-rp2xxx` | 0.1.0-pre.1 | `45fb301` |
+| @xpack-3rd-party/arm-cmsis-core | `external/arm/arm-cmsis-core` | 5.4.0-8 | `8d2b1ff05` |
 
 Build verification when scaffolded:
 

@@ -1,38 +1,38 @@
 {
   "schemaVersion": 2,
   "layout": "v2",
-  "generatedAt": "2026-12-10T09:06:45.398Z",
+  "generatedAt": "2026-12-30T15:16:33.204Z",
   "generator": {
     "name": "micro-os-scaffold",
     "version": "1.0.0",
     "cli": "/home/dan/Work/micro-os-scaffold/bin/scaffold.js"
   },
   "sourceRoot": "/home/dan/Work_SMP/micro-os-plus-iii-suite",
-  "sourceCommit": "d409c16",
+  "sourceCommit": "41693b8",
   "destination": "/home/dan/Work/micro-os-scaffold-ctest-examples/rpi-zero-2w-aarch32-usb-stdcpp",
   "kernel": {
     "dir": "micro-os-plus-iii",
     "version": "7.2.0-pre.1",
-    "commit": "0d4b24ef"
+    "commit": "1f9ef2d7"
   },
   "packages": [
     {
       "id": "micro-os-plus-iii-aarch32",
       "dir": "aarch32/micro-os-plus-iii-aarch32",
       "version": "0.1.0-pre.1",
-      "commit": "2bedd46"
+      "commit": "709869f"
     },
     {
       "id": "micro-os-plus-iii-devices-bcm283x",
       "dir": "common/micro-os-plus-iii-devices-bcm283x",
       "version": "0.1.0-pre.1",
-      "commit": "d95a58f"
+      "commit": "b23ac6f"
     },
     {
       "id": "micro-os-plus-iii-devices-storage",
       "dir": "common/micro-os-plus-iii-devices-storage",
       "version": "0.1.0-pre.1",
-      "commit": "f1562d0"
+      "commit": "6bbe18c"
     }
   ],
   "selection": [

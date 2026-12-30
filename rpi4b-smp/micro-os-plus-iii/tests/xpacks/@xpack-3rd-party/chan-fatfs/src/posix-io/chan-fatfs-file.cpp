@@ -1,7 +1,7 @@
 /*
  * This file is part of the µOS++ distribution.
  *   (https://github.com/micro-os-plus)
- * Copyright (c) 2018-2023 Liviu Ionescu. All rights reserved.
+ * Copyright (c) 2018-2026 Liviu Ionescu. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software
  * for any purpose is hereby granted, under the terms of the MIT license.
@@ -47,22 +47,21 @@ namespace os
 #endif
 
     // Explicit template instantiation.
-    template class file_implementable<chan_fatfs_file_impl> ;
+    template class file_implementable<chan_fatfs_file_impl>;
 
 #pragma GCC diagnostic pop
 
     // ========================================================================
 
-    chan_fatfs_file_impl::chan_fatfs_file_impl (/* class */ file_system& fs) :
-        file_impl
-          { fs }
+    chan_fatfs_file_impl::chan_fatfs_file_impl (/* class */ file_system& fs)
+        : file_impl{ fs }
     {
 #if defined(OS_TRACE_POSIX_IO_CHAN_FATFS)
       trace::printf ("chan_fatfs_file_impl::%s()=@%p\n", __func__, this);
 #endif
 
       // #pragma clang diagnostic ignored "-Wunsafe-buffer-usage-in-libc-call"
-      memset (&ff_fil_, 0, sizeof(ff_fil_));
+      memset (&ff_fil_, 0, sizeof (ff_fil_));
     }
 
     chan_fatfs_file_impl::~chan_fatfs_file_impl ()
@@ -117,7 +116,7 @@ namespace os
 
     // http://pubs.opengroup.org/onlinepubs/9699919799/functions/fstat.html
     int
-    chan_fatfs_file_impl::do_fstat (struct stat* buf __attribute__((unused)))
+    chan_fatfs_file_impl::do_fstat (struct stat* buf __attribute__ ((unused)))
     {
       // Getting file status of an open file is not implemented.
       errno = ENOSYS;
@@ -192,7 +191,7 @@ namespace os
       return 0;
     }
 
-  // ==========================--==============================================
+    // ==========================--==============================================
   } /* namespace posix */
 } /* namespace os */
 

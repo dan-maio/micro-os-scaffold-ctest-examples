@@ -103,6 +103,15 @@ do_call (std::uint32_t* buf, bool use_alias) noexcept
   const std::uint32_t base = use_alias ? (addr | kBusAlias) : addr;
   const std::uint32_t msg = (base & ~0xFu) | kChannelProperty;
 
+  // Drop any reply still waiting: one left by an earlier call that gave up
+  // before its answer came would otherwise be taken for this call's.
+  for (std::uint32_t i = 0;
+       i < 64u && (bcm::mmio_read (kMboxStatus) & kStatusEmpty) == 0u; ++i)
+    {
+      bcm::dsb ();
+      (void)bcm::mmio_read (kMboxRead);
+    }
+
   // Wait for room in the outbound mailbox, then ring. One status register
   // (0x18) reports both directions.
   for (std::uint32_t i = 0;
@@ -117,8 +126,13 @@ do_call (std::uint32_t* buf, bool use_alias) noexcept
   bcm::dsb ();
   bcm::mmio_write (kMboxWrite, msg);
 
-  // Wait for OUR reply: the mailbox is shared, so replies for other channels
-  // must be drained and ignored rather than mistaken for this one.
+  // Wait for OUR reply: the firmware answers with the address it was given,
+  // so anything else (another channel, or the late reply of an earlier call
+  // that timed out, such as a SET_POWER_STATE that waits for the domain to
+  // settle) is drained and ignored rather than mistaken for this one. Seen
+  // on the Raspberry Pi 3 B: the USB power-on's aliased call timed out, its
+  // retry took the late reply as its own, and the retry's reply then
+  // answered the next call (the Ethernet MAC address query) one late.
   for (;;)
     {
       for (std::uint32_t i = 0;
@@ -132,7 +146,7 @@ do_call (std::uint32_t* buf, bool use_alias) noexcept
         }
       bcm::dsb ();
       const std::uint32_t got = bcm::mmio_read (kMboxRead);
-      if ((got & 0xFu) == kChannelProperty)
+      if (got == msg)
         {
           break;
         }

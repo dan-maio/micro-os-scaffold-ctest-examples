@@ -1,0 +1,79 @@
+{
+  "name": "@xpack-3rd-party/arm-cmsis-core",
+  "version": "5.4.0-8",
+  "description": "A source code library with Arm CMSIS Core",
+  "keywords": [
+    "xpack"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Liviu Ionescu",
+    "email": "ilg@livius.net",
+    "url": "https://github.com/ilg-ul"
+  },
+  "contributors": [
+    {
+      "name": "Arm Limited",
+      "url": "http://arm-software.github.io/CMSIS_5/index.html",
+      "license": "Apache 2.0"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xpack-3rd-party/arm-cmsis-core-xpack.git"
+  },
+  "homepage": "https://github.com/xpack-3rd-party/arm-cmsis-core-xpack#readme",
+  "bugs": {
+    "url": "https://github.com/xpack-3rd-party/arm-cmsis-core-xpack/issues"
+  },
+  "$dependenciesUrls": {
+    "del-cli": "https://www.npmjs.com/package/del-cli",
+    "glob": "https://www.npmjs.com/package/glob",
+    "json": "https://www.npmjs.com/package/json",
+    "json5": "https://www.npmjs.com/package/json5",
+    "jsonc-parser": "https://www.npmjs.com/package/jsonc-parser",
+    "liquidjs": "https://www.npmjs.com/package/liquidjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "del-cli": "^8.0.1",
+    "glob": "^15.0.0",
+    "json": "^11.0.0",
+    "json5": "^2.2.3",
+    "jsonc-parser": "^3.3.1",
+    "liquidjs": "^10.30.1",
+    "prettier": "^3.9.10"
+  },
+  "scripts": {
+    "generate-top-commons": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs --clean --micro-os-plus-iii",
+    "npm-install": "npm install",
+    "npm-link-helper": "npm link @xpack/npm-packages-helper",
+    "npm-outdated": "npm outdated",
+    "npm-ci": "npm ci",
+    "npm-pack": "npm pack --dry-run --loglevel=info",
+    "npm-link": "npm link",
+    "git-log": "git log --pretty='%cd * %h %s' --date=short",
+    "update-changelog": "node maintenance/scripts/update-changelog.mjs CHANGELOG-XPACK.md",
+    "reorder-package-json": "node maintenance/scripts/reorder-package-json.mjs",
+    "npm-deep-clean": "del-cli node_modules package-lock.json *.tgz",
+    "postversion": "git push origin --all && git push origin --tags"
+  },
+  "xpack": {
+    "minimumXpmRequired": "0.23.2",
+    "devDependencies": {
+      "@xpack-dev-tools/clang": "21.1.8-1.1"
+    },
+    "actions": {
+      "xpm-deep-clean": "del-cli xpacks",
+      "xpm-install": "xpm install",
+      "xpm-link": "xpm link",
+      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs --skip-meson \"xcdl-package.json*\"",
+      "cmake-format": "node maintenance/scripts/cmake-format.mjs --ignore \"CMSIS/**\"",
+      "clang-format": "node maintenance/scripts/clang-format.mjs --skip",
+      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs"
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

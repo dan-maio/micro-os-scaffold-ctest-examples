@@ -12,7 +12,7 @@ commands are written out.*
 |---|---|---|
 | `micro-os-scaffold-ctest-examples` (this one): ten test workspaces | `dan-maio/micro-os-scaffold-ctest-examples` | `/home/dan/Downloads/GIT/micro-os-scaffold-ctest-examples.git` |
 | `micro-os-scaffold`: the scaffolder that made them | `dan-maio/micro-os-scaffold` | `/home/dan/Downloads/GIT/micro-os-scaffold.git` |
-| `micro-os-plus-iii-suite`: the µOS++ III SMP source, branch `smp` (every project a git submodule), checked out in `/home/dan/Work_SMP/micro-os-plus-iii-suite` | `dan-maio/micro-os-plus-iii-suite` | none |
+| `micro-os-plus-iii-suite`: the µOS++ III SMP source, branch `smp-development-8.1` (every project a git submodule), checked out in `/home/dan/Work_SMP/micro-os-plus-iii-suite` | `dan-maio/micro-os-plus-iii-suite` | none |
 | `micro-os-plus-iii-smp2`: the earlier source (one repository; the four ports are git submodules) | `dan-maio/micro-os-plus-iii-smp2` | none (see its `WORKING-WITH-REMOTE.md`) |
 
 All three are public on GitHub, branch `main`. The working copy is
@@ -152,18 +152,19 @@ kernel and packages). The root `README.pdf` then needs rendering again
 ### 6.1 The source
 
 Since 2026-12-10 the workspaces are scaffolded from the SMP suite,
-`micro-os-plus-iii-suite`, branch `smp`, from its local checkout
+`micro-os-plus-iii-suite`, branch `smp` (since 2026-12-30
+`smp-development-8.1`), from its local checkout
 `/home/dan/Work_SMP/micro-os-plus-iii-suite`, and their `scaffold.json`
 records that folder (`sourceRoot`) and the suite's commit (`sourceCommit`).
 A re-scaffold without `--source` reads that folder again. The suite holds
 every project as a submodule: the kernel and its tests in `rtos/`, the ports
 in `targets/architectures/`, the device packages in `targets/devices/`, the
-third-party xPacks in `3rd-party/`. The workspaces keep their layout
+third-party xPacks in `external/` (`3rd-party/` on `smp`). The workspaces keep their layout
 (`micro-os-plus-iii/`, `<arch>/micro-os-plus-iii-*/`). On another machine,
 clone the suite with its submodules first:
 
 ```bash
-git clone --recursive --branch smp https://github.com/dan-maio/micro-os-plus-iii-suite.git /home/dan/Work_SMP/micro-os-plus-iii-suite
+git clone --recursive --branch smp-development-8.1 https://github.com/dan-maio/micro-os-plus-iii-suite.git /home/dan/Work_SMP/micro-os-plus-iii-suite
 node bin/scaffold.js /home/dan/Work/micro-os-scaffold-ctest-examples/rpi4b-smp \
   --source /home/dan/Work_SMP/micro-os-plus-iii-suite --yes
 ```

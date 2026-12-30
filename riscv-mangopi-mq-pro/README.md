@@ -11,29 +11,29 @@ never runs `xpm link`.
 
 | Platform | Test | Kind | Selection id |
 | --- | --- | --- | --- |
-| `riscv-mangopi-mq-pro` | `clock-catchup` | board | `27.1` |
-| `riscv-mangopi-mq-pro` | `clock-test` | board | `27.2` |
-| `riscv-mangopi-mq-pro` | `exc-test` | board | `27.3` |
-| `riscv-mangopi-mq-pro` | `mmu-test` | board | `27.4` |
-| `riscv-mangopi-mq-pro` | `mos-test1` | board | `27.5` |
-| `riscv-mangopi-mq-pro` | `mutex-ceiling-test` | board | `27.6` |
-| `riscv-mangopi-mq-pro` | `sc-test-ko` | board | `27.7` |
-| `riscv-mangopi-mq-pro` | `semihosting-test` | board | `27.8` |
-| `riscv-mangopi-mq-pro` | `smp-mat-test` | board | `27.9` |
-| `riscv-mangopi-mq-pro` | `smp-test1` | board | `27.10` |
-| `riscv-mangopi-mq-pro` | `smp_test0` | board | `27.11` |
-| `riscv-mangopi-mq-pro` | `wifi-net` | board | `27.12` |
-| `riscv-mangopi-mq-pro` | `wifi-ram-disk` | board | `27.13` |
-| `riscv-mangopi-mq-pro` | `sd_test` | portable | `27.14` |
-| `riscv-mangopi-mq-pro` | `smp-mat-sdcard-test` | portable | `27.15` |
-| `riscv-mangopi-mq-pro` | `smp-num-test` | portable | `27.16` |
-| `riscv-mangopi-mq-pro` | `smp-pipeline-test` | portable | `27.17` |
-| `riscv-mangopi-mq-pro` | `blinky` | suite | `27.18` |
-| `riscv-mangopi-mq-pro` | `fp-switch` | suite | `27.19` |
-| `riscv-mangopi-mq-pro` | `mutex-stress` | suite | `27.20` |
-| `riscv-mangopi-mq-pro` | `instrumentation` | suite | `27.21` |
-| `riscv-mangopi-mq-pro` | `rtos-apis` | suite | `27.22` |
-| `riscv-mangopi-mq-pro` | `cmsis-os-validator` | suite | `27.23` |
+| `riscv-mangopi-mq-pro` | `clock-catchup` | board | `28.1` |
+| `riscv-mangopi-mq-pro` | `clock-test` | board | `28.2` |
+| `riscv-mangopi-mq-pro` | `exc-test` | board | `28.3` |
+| `riscv-mangopi-mq-pro` | `mmu-test` | board | `28.4` |
+| `riscv-mangopi-mq-pro` | `mos-test1` | board | `28.5` |
+| `riscv-mangopi-mq-pro` | `mutex-ceiling-test` | board | `28.6` |
+| `riscv-mangopi-mq-pro` | `sc-test-ko` | board | `28.7` |
+| `riscv-mangopi-mq-pro` | `semihosting-test` | board | `28.8` |
+| `riscv-mangopi-mq-pro` | `smp-mat-test` | board | `28.9` |
+| `riscv-mangopi-mq-pro` | `smp-test1` | board | `28.10` |
+| `riscv-mangopi-mq-pro` | `smp_test0` | board | `28.11` |
+| `riscv-mangopi-mq-pro` | `wifi-net` | board | `28.12` |
+| `riscv-mangopi-mq-pro` | `wifi-ram-disk` | board | `28.13` |
+| `riscv-mangopi-mq-pro` | `sd_test` | portable | `28.14` |
+| `riscv-mangopi-mq-pro` | `smp-mat-sdcard-test` | portable | `28.15` |
+| `riscv-mangopi-mq-pro` | `smp-num-test` | portable | `28.16` |
+| `riscv-mangopi-mq-pro` | `smp-pipeline-test` | portable | `28.17` |
+| `riscv-mangopi-mq-pro` | `blinky` | suite | `28.18` |
+| `riscv-mangopi-mq-pro` | `fp-switch` | suite | `28.19` |
+| `riscv-mangopi-mq-pro` | `mutex-stress` | suite | `28.20` |
+| `riscv-mangopi-mq-pro` | `instrumentation` | suite | `28.21` |
+| `riscv-mangopi-mq-pro` | `rtos-apis` | suite | `28.22` |
+| `riscv-mangopi-mq-pro` | `cmsis-os-validator` | suite | `28.23` |
 
 Kinds: **board** (`tests/platforms/<platform>/tests/<test>/`), **portable** and
 **suite** (shared, `tests/sources/<test>/`).
@@ -107,13 +107,13 @@ keep it in the source repository.
 
 ## Source
 
-The source repository is at `82215b5`; the folders it holds:
+The source repository is at `41693b8`; the folders it holds:
 
 | Repository | Folder | Version | Commit |
 | --- | --- | --- | --- |
-| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `5a89ddaa` |
+| kernel | `micro-os-plus-iii` | 7.2.0-pre.1 | `1f9ef2d7` |
 | micro-os-plus-iii-devices-storage | `common/micro-os-plus-iii-devices-storage` | 0.1.0-pre.1 | `6bbe18c` |
-| micro-os-plus-iii-riscv | `riscv/micro-os-plus-iii-riscv` | 0.1.0 | `e3bb155` |
+| micro-os-plus-iii-riscv | `riscv/micro-os-plus-iii-riscv` | 0.1.0 | `2dbf55b` |
 
 Build verification when scaffolded:
 

@@ -1,7 +1,7 @@
 /*
  * This file is part of the µOS++ distribution.
  *   (https://github.com/micro-os-plus)
- * Copyright (c) 2018-2023 Liviu Ionescu. All rights reserved.
+ * Copyright (c) 2018-2026 Liviu Ionescu. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software
  * for any purpose is hereby granted, under the terms of the MIT license.
@@ -40,22 +40,22 @@ namespace os
 #endif
 
     // Explicit template instantiation.
-    template class directory_implementable<chan_fatfs_directory_impl> ;
+    template class directory_implementable<chan_fatfs_directory_impl>;
 
 #pragma GCC diagnostic pop
 
     // ========================================================================
 
-    chan_fatfs_directory_impl::chan_fatfs_directory_impl (/* class */ file_system& fs) :
-        directory_impl
-          { fs }
+    chan_fatfs_directory_impl::chan_fatfs_directory_impl (
+        /* class */ file_system& fs)
+        : directory_impl{ fs }
     {
 #if defined(OS_TRACE_POSIX_IO_CHAN_FATFS)
       trace::printf ("chan_fatfs_directory_impl::%s()=@%p\n", __func__, this);
 #endif
 
       // #pragma clang diagnostic ignored "-Wunsafe-buffer-usage-in-libc-call"
-      memset (&ff_dir_, 0, sizeof(ff_dir_));
+      memset (&ff_dir_, 0, sizeof (ff_dir_));
     }
 
     chan_fatfs_directory_impl::~chan_fatfs_directory_impl ()
@@ -88,12 +88,12 @@ namespace os
 
       // Copy the name from the stack FILINFO to the object member.
       // #pragma clang diagnostic ignored "-Wunsafe-buffer-usage-in-libc-call"
-      strncpy (dir_entry_.d_name, fno.fname, sizeof(dir_entry_.d_name) - 1);
+      strncpy (dir_entry_.d_name, fno.fname, sizeof (dir_entry_.d_name) - 1);
 #pragma GCC diagnostic push
 #if defined(__clang__)
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
 #endif
-      dir_entry_.d_name[sizeof(dir_entry_.d_name) - 1] = '\0';
+      dir_entry_.d_name[sizeof (dir_entry_.d_name) - 1] = '\0';
 #pragma GCC diagnostic pop
 
       return &dir_entry_;
@@ -125,7 +125,7 @@ namespace os
       return 0;
     }
 
-  // ========================================================================
+    // ========================================================================
   } /* namespace posix */
 } /* namespace os */
 

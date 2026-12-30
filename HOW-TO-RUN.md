@@ -21,8 +21,17 @@ suite, `micro-os-plus-iii-suite` (branch `smp`, commit `d409c16`, kernel
 `/home/dan/Work_SMP/micro-os-plus-iii-suite`: every build passed, and every
 QEMU case passed (the boards were not run that day). Their `scaffold.json`
 now records that folder. On 2026-12-11 a tenth, `riscv-mangopi-mq-pro`
-(the first RISC-V one), was scaffolded from the same suite commit. The
-workspaces keep the layout below, whichever source they come from:
+(the first RISC-V one), was scaffolded from the same suite commit. On
+2026-12-30 all ten were re-scaffolded from the suite's branch
+`smp-development-8.1` (upstream's 8.1 kernel line with the SMP layer;
+suite `41693b8`, kernel `1f9ef2d7`): every build passed, the 35 emulated
+cases passed (Pico 2 1/1, Pi 4 B 7/7, Zero 2 W AArch32 5/5 and 9/9,
+AArch64 4/4 and 9/9), and the Luckfox Lyra passed on the board (below).
+The third-party xPacks now come from the suite's `external/` (the Pico 2's
+`arm-cmsis-core` moved from `3rd-party/` to `external/`), and the 8.1
+kernel no longer carries its `docs/`, `scripts/` and `inspiration/`
+folders. The workspaces keep the layout below, whichever source they come
+from:
 
 ```text
 <workspace>/
@@ -30,7 +39,7 @@ workspaces keep the layout below, whichever source they come from:
     tests/platforms/<platform>/ the board: code, linker script, openocd.cfg, tests/
     tests/mtp/                  µTest++ board support
   <arch>/micro-os-plus-iii-*/   the port and device packages
-  3rd-party/<vendor>/<name>/    third-party xPacks the build folder links
+  external/<vendor>/<name>/     third-party xPacks the build folder links
                                 (pico2-smp-stdcpp: arm-cmsis-core)
   third_party/                  micro-test-plus/, stateos-stdc++/
   run.sh                        the one entry point
@@ -110,6 +119,24 @@ The workspaces:
       printed `RESULT: PASS` on the UART (35.8 s), but the semihosting copy
       that CTest waits for never came, the keep-alive poll
       notwithstanding. Alone it then passed; the other 23 did not hang.
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), with `./run.sh --hwd-only`: all 24
+    hardware cases passed, 48/48 with their reset fixtures (1720 s). The
+    platform now also has the shared SD card tests `sd_test` (17.2 s) and
+    `smp-mat-sdcard-test` (18.5 s).
+    - `mtp-args` 10/10 (150 s), `mtp-example` 27/27 (200 s), `mtp-smp`
+      75/75 (379 s), speed-up 2.83x on 3 cores (349 ms on one core,
+      123 ms on three).
+    - `smp_test6` (75 s) and `smp_test7` (36 s) driven from the host: a
+      random 64 KiB file with `usb_test_host --big`, echoed back identical
+      for both.
+    - A first run that day was spoilt by a run of another workspace: a
+      bare `./run.sh` in the WeAct workspaces ran their hardware cases (the
+      old fallback) and opened OpenOCD on the Lyra's WCH-Link, the only
+      CMSIS-DAP probe attached. The Lyra load failed with "CMSIS-DAP
+      command mismatch" and `mtp-example` hung. `run.sh` no longer does
+      that ("One command" below); the clean run above had nothing else on
+      the probe.
   - Driving the USB tests: build the host tool once (`make` in
     `.../tests/smp_test6/host/`), start the test, wait for the gadget
     (`lsusb -d 2207:0019`, "Lyra USB-SD Logger"), then run
@@ -412,7 +439,8 @@ In any workspace folder:
 
 ```bash
 ./run.sh list        # build, then list the CTest cases (* = selected, L = local)
-./run.sh             # build, then run the selected tests (no hardware cases)
+./run.sh             # build, then run the selected tests (no hardware cases;
+                     # on a hardware-only platform it runs nothing)
 ./run.sh mtp-example # one test, by folder name (all its cases)
 ./run.sh --hwd       # the selected tests, hardware cases included
 ./run.sh --hwd-only  # only the hardware cases (board and probe attached)
@@ -425,6 +453,15 @@ In any workspace folder:
   `micro-os-plus-iii/tests/package.json`.
 - `-R <regex>` passes a CTest expression.
 - `./run.sh --help` lists every option.
+
+Since 2026-12-30 a bare `./run.sh` never runs a hardware case. On a
+hardware-only platform (this folder and `weactf411-spi-stdcpp`,
+`luckfox-lyra`, `riscv-mangopi-mq-pro`) it prints "Only hardware (-hwd)
+cases are selected ...: nothing run" and exits 0. The hardware cases run
+with `--hwd`, `--hwd-only` or `all`, or when a test is named on the
+command line or matched by `-R`. Before, a bare `./run.sh` ran them when
+nothing else matched, and opened OpenOCD on whatever probe was plugged in:
+a WeAct run took the Lyra's WCH-Link in the middle of a Lyra load.
 
 The build tree is `micro-os-plus-iii/tests/build/<configuration>/`.
 `run.sh` links the workspace's own package copies and the pinned tools
@@ -477,9 +514,10 @@ A re-scaffold keeps the local tests and their `tests.local.cmake`. It does
 not touch the nested workspaces or the hand-written guides (`HOW-TO-RUN.md`,
 `STDCXX.md`, `ARCHITECTURE.md`).
 
-The source is the SMP suite, `micro-os-plus-iii-suite` (branch `smp`),
-checked out in `/home/dan/Work_SMP/micro-os-plus-iii-suite`: the kernel and
-its tests in `rtos/`, the ports and device packages in `targets/`, the
-third-party xPacks in `3rd-party/`, all as submodules. The scaffolder reads
+The source is the SMP suite, `micro-os-plus-iii-suite` (branch
+`smp-development-8.1` since 2026-12-30; before, `smp`), checked out in
+`/home/dan/Work_SMP/micro-os-plus-iii-suite`: the kernel and its tests in
+`rtos/`, the ports and device packages in `targets/`, the third-party
+xPacks in `external/` (lwIP in `3rd-party/`), all as submodules. The scaffolder reads
 it from `micro-os-scaffold` 2026-12-10 on. `WORKING-WITH-REMOTE.md` section
 6.1 has the commands.
