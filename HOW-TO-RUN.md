@@ -72,8 +72,21 @@ The workspaces:
   - Under QEMU: 4/4 passed.
 - `rpi-zero-2w-aarch32/`: Raspberry Pi Zero 2 W, AArch32 (4x Cortex-A53 in
   32-bit mode).
-  - `smp-mat-test`, `mtp-example`, `mtp-args`, `mtp-smp` and `mtp-stdcpp`.
-  - Under QEMU: 5/5 passed.
+  - `smp-mat-test`, `mtp-example`, `mtp-args`, `mtp-smp` and `mtp-stdcpp`;
+    since 2026-12-30 also the Wi-Fi tests `wifi-net` and `wifi-tcp-server`
+    (`--select aarch32-rpi-zero-2w.smp-mat-test,aarch32-rpi-zero-2w.wifi-net,aarch32-rpi-zero-2w.wifi-tcp-server`).
+  - Under QEMU: 5/5 passed (the Wi-Fi tests report SKIP there).
+  - The Wi-Fi tests need `WIFI_TEST_SSID`, `WIFI_TEST_PASS` (and
+    `WIFI_TEST_GATEWAY`) in the build folder's CMake cache, never in a
+    committed file: `UOS_CMAKE_ARGS="-D WIFI_TEST_SSID=... -D
+    WIFI_TEST_PASS=..." ./run.sh build`, with the values read from a
+    git-ignored file inside the same command.
+  - `wifi-tcp-server` waits 60 s for the PC: find the board by ping (its
+    DHCP lease, or a Raspberry Pi MAC `88:a2:9e` in `ip neigh`), then run
+    `.../tests/wifi-tcp-server/wifi-tcp-host.py <address>`. Do not open a
+    TCP connection to port 7 to check that it is up: the test serves one
+    client, takes that one, and passes on it (1 byte), and the real
+    transfer then gets no echo.
 
 - `luckfox-lyra/`: Luckfox Lyra (Rockchip RK3506, 3x Cortex-A7, AArch32),
   WCH-Link probe (SWD), hardware only.
@@ -226,6 +239,14 @@ The workspaces:
       round trip matched, 34 s; `usb-sd-stdcpp` (local): the full matrix
       to 1 MiB, every round trip matched, 7.3 s. Driven as for the AArch64
       workspace above.
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), the board in 32-bit mode, the same
+    probe: 7/7 on the board, each after its reset fixture. Without USB:
+    10/10 with the fixtures (234 s; `mtp-args` 10/10, `mtp-example` 27/27,
+    `mtp-smp` 78/78 at 3.86x, `mtp-stdcpp` 75/75, `sd_test` passed);
+    `usb_test` with `host_xfer.py --sizes 0,1,511,512,513,1024,65536`,
+    every round trip matched (16.9 s); `usb-sd-stdcpp` (local) with the
+    full matrix to 1 MiB, every round trip matched (4.4 s).
   - The AArch32 workspaces need the board booted in 32-bit mode. Booted in
     64-bit mode (after the AArch64 tests), OpenOCD reports the cores
     "halted in AArch64 state ... EL2H" instead of "ARM state ...
@@ -452,6 +473,23 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     together, 6/6 with their reset fixtures: `mtp-args` 10/10, `mtp-smp`
     78/78 (3.93x, 673 ms and 171 ms), `smp-mat-test` passed;
     `mtp-example` 27/27 and `mtp-stdcpp` 75/75 had passed earlier that day.
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), the board booted in 32-bit mode,
+    `PROBE=cmsis-dap UOS_HW_ADAPTER_SERIAL=E46268C3571E0D36 ./run.sh
+    --hwd-only` (JTAG probe on Pico, the kept `bcm2837-aarch32.cfg`):
+    10/10 at the first run (232 s), the 5 tests and their reset fixtures.
+    `mtp-args` 10/10, `mtp-example` 27/27, `mtp-smp` 78/78, speed-up 3.86x
+    (673 ms on one core, 174 ms on four), `mtp-stdcpp` 75/75,
+    `smp-mat-test` passed.
+  - Then, re-scaffolded with the Wi-Fi tests and the Wi-Fi settings in the
+    CMake cache: `wifi-net` passed (59.5 s: joined, DHCP lease
+    192.168.1.66, gateway ping 4/4 with 0% loss, log on the SD card), and
+    `wifi-tcp-server` passed (62.1 s) with `wifi-tcp-host.py
+    192.168.1.66`: 262144 bytes, CRC-32 `ff1d2b6f` on both sides, echo
+    identical, 11.3 Mbit/s each way, saved as `tests/WIFIRX.BIN` on the SD
+    card. A first `wifi-tcp-server` run passed on a 1-byte connection
+    that only checked the port (see the workspace entry); it does not
+    count.
 - **Zero 2 W AArch64** (`rpi-zero-2w-aarch64`, same command): 4/4 passed.
   - `smp-mat-test` passed, `mtp-args` 10/10, `mtp-example` 27/27.
   - `mtp-smp` 78/78, speed-up 3.84x on 4 cores (561 ms on one core, 146 ms
@@ -480,8 +518,12 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     passed.
 
 Every workspace has now passed on its board since the move to the new
-layout. The two `*-usb-stdcpp` workspaces and `luckfox-lyra` have their own
-results in their entries above.
+layout, and again on 2026-12-30 from the suite's `smp-development-8.1`
+(`41693b8`, kernel `1f9ef2d7`): all ten, the network tests included
+(MangoPi `wifi-net` and `wifi-ram-disk`, Pi 4 B `mtp-eth-net`, Zero 2 W
+AArch32 `wifi-net` and `wifi-tcp-server`). The two `*-usb-stdcpp`
+workspaces and `luckfox-lyra` have their own results in their entries
+above.
 
 WeAct console wiring: USART1 at 115200 on the WCH-Link's serial port, WeAct
 A9 (TX) to the WCH-Link's **RX** and A10 to its TX. With TX and RX swapped

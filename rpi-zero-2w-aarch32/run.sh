@@ -107,7 +107,7 @@ case "$CONFIG" in
     PACKAGES=('micro-os-plus-iii-aarch32:aarch32/micro-os-plus-iii-aarch32' 'micro-os-plus-iii-devices-storage:common/micro-os-plus-iii-devices-storage' 'micro-os-plus-iii-devices-bcm283x:common/micro-os-plus-iii-devices-bcm283x')
     TOOL_DIRS=('/home/dan/.local/xPacks/@xpack-dev-tools/arm-none-eabi-gcc/15.2.1-1.1.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/aarch64-none-elf-gcc/15.2.1-1.1.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/qemu-arm/9.2.4-1.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/openocd/0.12.0-7.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/cmake/3.26.5-1.1/.content/bin' '/home/dan/.local/xPacks/@xpack-dev-tools/ninja-build/1.11.1-3.1/.content/bin')
     BUILD_XPACKS=()
-    SELECTED_APPS=('smp-mat-test' 'mtp-example' 'mtp-args' 'mtp-smp' 'mtp-stdcpp')
+    SELECTED_APPS=('smp-mat-test' 'wifi-net' 'wifi-tcp-server' 'mtp-example' 'mtp-args' 'mtp-smp' 'mtp-stdcpp')
     ;;
   *)
     echo "Unknown configuration: $CONFIG" >&2
