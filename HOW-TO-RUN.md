@@ -182,6 +182,19 @@ The workspaces:
       round trip matched, 38 s. Without 1 MiB: its console dump of a
       1 MiB file takes about 5 minutes (the suite's `host_xfer.py` waits
       for it).
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), the same probe (`PROBE=cmsis-dap`,
+    `UOS_HW_ADAPTER_SERIAL=E46268C3571E0D36`): 7/7 on the board, each
+    after its reset fixture, in three runs.
+    - Without USB (`-R 'mtp-(args|example|smp|stdcpp)-hwd|sd_test-hwd'`):
+      10/10 with the fixtures (272 s); `mtp-args` 10/10, `mtp-example`
+      27/27, `mtp-smp` 78/78 (3.84x, 561 ms and 146 ms), `mtp-stdcpp`
+      75/75, `sd_test` passed.
+    - `usb_test`: `host_xfer.py --sizes 0,1,511,512,513,1024,65536`, every
+      round trip matched (17.3 s), `RESULT: PASS`; the test 37.6 s.
+    - `usb-sd-stdcpp` (local): `host_xfer.py`'s full matrix (0 B to
+      1 MiB), every round trip matched (7.3 s), `RESULT: PASS`; the test
+      32.4 s.
   - Driving the USB tests: start the test (`./run.sh --no-build -R
     usb_test-hwd`), wait for the gadget (`lsusb -d 1d6b:0104`) to come back
     after the reset, then run `host_xfer.py` from the test's folder.
@@ -458,6 +471,13 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     reset fixtures), the first board run of code built from the suite.
     `mtp-args` 10/10, `mtp-example` 27/27, `mtp-smp` 78/78, speed-up 3.84x
     (561 ms on one core, 146 ms on four), the same as before.
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), with `PROBE=cmsis-dap
+    UOS_HW_ADAPTER_SERIAL=E46268C3571E0D36 ./run.sh --hwd-only` (JTAG
+    probe on Pico): 8/8 at the first run (181 s), the 4 tests and their 4
+    reset fixtures. `mtp-args` 10/10, `mtp-example` 27/27, `mtp-smp` 78/78,
+    speed-up 3.84x (561 ms on one core, 146 ms on four), `smp-mat-test`
+    passed.
 
 Every workspace has now passed on its board since the move to the new
 layout. The two `*-usb-stdcpp` workspaces and `luckfox-lyra` have their own
