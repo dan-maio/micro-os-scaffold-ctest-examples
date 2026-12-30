@@ -11,6 +11,8 @@ never runs `xpm link`.
 
 | Platform | Test | Kind | Selection id |
 | --- | --- | --- | --- |
+| `aarch64-rpi-zero-2w` | `wifi-net` | board | `5.2` |
+| `aarch64-rpi-zero-2w` | `wifi-tcp-server` | board | `5.3` |
 | `aarch64-rpi-zero-2w` | `smp-mat-test` | portable | `5.12` |
 | `aarch64-rpi-zero-2w` | `mtp-example` | micro-test-plus | — |
 | `aarch64-rpi-zero-2w` | `mtp-args` | micro-test-plus | — |
@@ -128,7 +130,7 @@ Build verification when scaffolded:
 node bin/scaffold.js \
   /home/dan/Work/micro-os-scaffold-ctest-examples/rpi-zero-2w-aarch64 \
   --source /home/dan/Work_SMP/micro-os-plus-iii-suite \
-  --select aarch64-rpi-zero-2w.smp-mat-test \
+  --select aarch64-rpi-zero-2w.smp-mat-test,aarch64-rpi-zero-2w.wifi-net,aarch64-rpi-zero-2w.wifi-tcp-server \
   --micro-test-plus https://github.com/micro-os-plus/micro-test-plus-xpack.git \
   --micro-test-plus-ref v6.0.0 \
   --yes

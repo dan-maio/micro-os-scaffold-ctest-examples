@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "layout": "v2",
-  "generatedAt": "2026-12-30T15:17:17.697Z",
+  "generatedAt": "2026-12-30T17:24:22.626Z",
   "generator": {
     "name": "micro-os-scaffold",
     "version": "1.0.0",
@@ -39,10 +39,22 @@
     {
       "platform": "aarch64-rpi-zero-2w",
       "apps": [
-        "smp-mat-test"
+        "smp-mat-test",
+        "wifi-net",
+        "wifi-tcp-server"
       ],
       "all": false,
       "tests": [
+        {
+          "app": "wifi-net",
+          "kind": "board",
+          "selectionId": "5.2"
+        },
+        {
+          "app": "wifi-tcp-server",
+          "kind": "board",
+          "selectionId": "5.3"
+        },
         {
           "app": "smp-mat-test",
           "kind": "portable",
@@ -75,9 +87,7 @@
     }
   ],
   "pruned": [
-    "tests/platforms/aarch64-rpi-zero-2w/tests/usb_test",
-    "tests/platforms/aarch64-rpi-zero-2w/tests/wifi-net",
-    "tests/platforms/aarch64-rpi-zero-2w/tests/wifi-tcp-server"
+    "tests/platforms/aarch64-rpi-zero-2w/tests/usb_test"
   ],
   "regenerateOptions": [
     "--micro-test-plus https://github.com/micro-os-plus/micro-test-plus-xpack.git",

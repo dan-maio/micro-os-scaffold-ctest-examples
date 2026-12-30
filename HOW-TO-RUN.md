@@ -68,8 +68,12 @@ The workspaces:
     transports, scratch sector write/restore).
   - Hardware only.
 - `rpi-zero-2w-aarch64/`: Raspberry Pi Zero 2 W, AArch64.
-  - `smp-mat-test`, `mtp-example`, `mtp-smp` and `mtp-args`.
-  - Under QEMU: 4/4 passed.
+  - `smp-mat-test`, `mtp-example`, `mtp-smp` and `mtp-args`; since
+    2026-12-30 also the Wi-Fi tests `wifi-net` and `wifi-tcp-server`
+    (`--select aarch64-rpi-zero-2w.smp-mat-test,aarch64-rpi-zero-2w.wifi-net,aarch64-rpi-zero-2w.wifi-tcp-server`).
+  - Under QEMU: 4/4 passed (the Wi-Fi tests report SKIP there).
+  - The Wi-Fi settings and `wifi-tcp-host.py` as for the AArch32 workspace
+    below.
 - `rpi-zero-2w-aarch32/`: Raspberry Pi Zero 2 W, AArch32 (4x Cortex-A53 in
   32-bit mode).
   - `smp-mat-test`, `mtp-example`, `mtp-args`, `mtp-smp` and `mtp-stdcpp`;
@@ -516,12 +520,27 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     reset fixtures. `mtp-args` 10/10, `mtp-example` 27/27, `mtp-smp` 78/78,
     speed-up 3.84x (561 ms on one core, 146 ms on four), `smp-mat-test`
     passed.
+  - Then, re-scaffolded with the Wi-Fi tests and the Wi-Fi settings in the
+    CMake cache, the board booted in 64-bit mode: `wifi-net` passed
+    (60.0 s: joined at the first attempt, DHCP lease 192.168.1.66, gateway
+    ping 4/4 with 0% loss, log on the SD card), and `wifi-tcp-server`
+    passed (66.6 s) with `wifi-tcp-host.py 192.168.1.66`: 262144 bytes,
+    CRC-32 `ff1d2b6f` on both sides, echo identical, 11.1 Mbit/s each way,
+    saved as `tests/WIFIRX.BIN` on the SD card.
+  - Before that, the JTAG link failed: first the chain read `all ones` in
+    9 of 12 scans; after the wiring was fixed, short scans passed every
+    time, but the first image load failed ("Invalid ACK" in the DAP
+    response, "Failed to write memory") and the next reset fixture failed
+    too ("Could not read DSCR register", "error writing USB data"). After a
+    power cycle of the board, both tests passed at the first try. Short
+    scans passing is not enough: a marginal wire shows only under the
+    load's traffic at 4000 kHz.
 
 Every workspace has now passed on its board since the move to the new
 layout, and again on 2026-12-30 from the suite's `smp-development-8.1`
 (`41693b8`, kernel `1f9ef2d7`): all ten, the network tests included
 (MangoPi `wifi-net` and `wifi-ram-disk`, Pi 4 B `mtp-eth-net`, Zero 2 W
-AArch32 `wifi-net` and `wifi-tcp-server`). The two `*-usb-stdcpp`
+AArch32 and AArch64 `wifi-net` and `wifi-tcp-server`). The two `*-usb-stdcpp`
 workspaces and `luckfox-lyra` have their own results in their entries
 above.
 
