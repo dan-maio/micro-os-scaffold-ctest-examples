@@ -330,6 +330,14 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     `0d4b24ef`): 7/7 passed at the first run (14/14 with the reset
     fixtures), with the same counts; speed-up 3.85x (717 ms on one core,
     186 ms on four).
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), with `UOS_HW_ADAPTER_SERIAL=E661410403809139
+    ./run.sh --hwd` (JTAG probe on Pico): 21/21 at the first run (311 s),
+    the 7 hardware cases with their reset fixtures and the 7 QEMU cases
+    (`mtp-eth-net-qemu` skipped, as before). On the board: `mtp-args`
+    10/10, `mtp-example` 27/27, `mtp-eth-net` 25/25, `mtp-smp` 78/78,
+    speed-up 3.85x (717 ms on one core, 186 ms on four), `mtp-stdcpp`
+    75/75, `smp_test4` (local) and `clock-test` passed.
 - **Pico 2** (`pico2-smp-stdcpp`, `UOS_HW_ADAPTER_SERIAL=E6633861A34C2E38
   ./run.sh --hwd-only`, Debug Probe): 6/6 passed.
   - `mtp-args` 10/10, `mtp-example` 27/27.
@@ -355,6 +363,18 @@ Re-scaffolded workspaces, on the boards (2026-11-24):
     the early end points to the test ending through `_Exit ()`
     (semihosting exit), not proven. The runner keeps only the `RESULT:` line, not OpenOCD's exit
     status, which would say what it reported.
+  - Again on 2026-12-30, from the suite's `smp-development-8.1`
+    (`41693b8`, kernel `1f9ef2d7`), with `UOS_HW_ADAPTER_SERIAL=E6633861A34C2E38
+    ./run.sh --hwd`: 7/7 (92 s), the 6 hardware cases and
+    `smp-stdcpp-test-qemu`. `mtp-args` 10/10, `mtp-example` 27/27,
+    `mtp-smp` 71/71, speed-up 1.98x (450 ms on one core, 227 ms on two),
+    `mtp-stdcpp` 75/75, `smp-stdcpp-test` (local) and `smp-test4` passed.
+    - Two runs before it failed every hardware case in under a second:
+      the board had last booted a RISC-V image, so OpenOCD reached the
+      chip (DPIDR `0x4c013477`) but no Arm core (`Failed to read memory
+      at 0xe000ed00`, `rp2350.cm0 Examination failed`). Booting it once in
+      Arm mode (BOOTSEL and an Arm `.uf2`) cleared it; the suite's
+      `HOWTO.md` 8.5 describes the same case.
   - The first run failed `mtp-args` with `argc=0`: the Pico 2's `boot.S`
     calls `main (0, NULL)` and skips the kernel's `startup ()`, which is
     what reads the command line. The µTest++ support now links Cortex-M
